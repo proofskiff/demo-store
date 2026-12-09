@@ -1,0 +1,14 @@
+{
+  "measured_at": "2026-12-09T02:20:48Z",
+  "total_up_seconds": 31.9,
+  "backend_start_to_healthy_seconds": 3,
+  "storefront_start_to_healthy_seconds": 1.8,
+  "rss_mb": {
+    "postgres": 270,
+    "medusa_backend": 404,
+    "fault_proxy": 65,
+    "storefront": 161,
+    "total": 900
+  },
+  "redis": "not started: Medusa falls back to in-memory event bus/cache/locking, sufficient for a single-process demo"
+}

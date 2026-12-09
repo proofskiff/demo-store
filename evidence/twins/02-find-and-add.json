@@ -1,0 +1,52 @@
+{
+  "test": "Journey 2: find the product and add it to the cart > twin: a served wrong line total ($99.00) makes expectProductInCart reject",
+  "repeatEachIndex": 0,
+  "journey": "02-find-and-add",
+  "check": "expectProductInCart(page, { title, lineTotal: '$100.00' })",
+  "fault": {
+    "cartId": "cart_01M9C9TYJ1GTS4259344J6QTCZ",
+    "path": "cart.items.0.total",
+    "value": 99,
+    "note": "J2 twin"
+  },
+  "served": {
+    "id": "d2352c35-4c50-41df-b8b4-5015bf51be93",
+    "served": true,
+    "servedCount": 2,
+    "firstServed": {
+      "request": 1194,
+      "method": "GET",
+      "url": "/store/carts/cart_01M9C9TYJ1GTS4259344J6QTCZ",
+      "at": "2026-12-09T02:24:06.497Z",
+      "before": 200,
+      "after": 99
+    },
+    "lastServed": {
+      "request": 1197,
+      "method": "GET",
+      "url": "/store/carts/cart_01M9C9TYJ1GTS4259344J6QTCZ",
+      "at": "2026-12-09T02:24:06.870Z",
+      "before": 100,
+      "after": 99
+    },
+    "requests": [
+      {
+        "request": 1194,
+        "method": "GET",
+        "url": "/store/carts/cart_01M9C9TYJ1GTS4259344J6QTCZ",
+        "at": "2026-12-09T02:24:06.497Z",
+        "before": 200,
+        "after": 99
+      },
+      {
+        "request": 1197,
+        "method": "GET",
+        "url": "/store/carts/cart_01M9C9TYJ1GTS4259344J6QTCZ",
+        "at": "2026-12-09T02:24:06.870Z",
+        "before": 100,
+        "after": 99
+      }
+    ]
+  },
+  "rejection": "expect(locator).toHaveText(expected) failed\n\nLocator:  getByRole('row', { name: /ProofSkiff Field Notebook/ }).getByRole('cell').last()\nExpected: \"$100.00\"\nReceived: \"$100.00$99.00\"\nTimeout:  7000ms\n\nCall log:\n  - Expect \"toHaveText\" getByRole('row', { name: /ProofSkiff Field Notebook/ }).getByRole('cell').last() with timeout 7000ms\n  - waiting for getByRole('row', { name: /ProofSkiff Field Notebook/ }).getByRole('cell').last()\n    18 × locator resolved to <td class=\"p-4 align-middle [&:has([role=checkbox])]:pr-0 !pr-0\">…</td>\n       - unexpected value \"$100.00$99.00\"\n"
+}

@@ -1,0 +1,46 @@
+{
+  "test": "Journey 3: checkout with the manual test payment > twin: a served wrong order total ($99.00) makes expectOrderConfirmed reject",
+  "repeatEachIndex": 0,
+  "journey": "03-checkout",
+  "check": "expectOrderConfirmed(page, { total: '$100.00' })",
+  "fault": {
+    "customerId": "cus_01M9C9NW9KBM178F3YHSQXJV95",
+    "path": "order.total",
+    "value": 99,
+    "method": "GET",
+    "urlIncludes": "/store/orders/",
+    "note": "J3 twin"
+  },
+  "served": {
+    "id": "739fa64e-e994-4471-bd3e-b4ed8f84cb0f",
+    "served": true,
+    "servedCount": 1,
+    "firstServed": {
+      "request": 1232,
+      "method": "GET",
+      "url": "/store/orders/order_01M9C9V337NTC706N640SYJXJ2",
+      "at": "2026-12-09T02:24:09.992Z",
+      "before": 100,
+      "after": 99
+    },
+    "lastServed": {
+      "request": 1232,
+      "method": "GET",
+      "url": "/store/orders/order_01M9C9V337NTC706N640SYJXJ2",
+      "at": "2026-12-09T02:24:09.992Z",
+      "before": 100,
+      "after": 99
+    },
+    "requests": [
+      {
+        "request": 1232,
+        "method": "GET",
+        "url": "/store/orders/order_01M9C9V337NTC706N640SYJXJ2",
+        "at": "2026-12-09T02:24:09.992Z",
+        "before": 100,
+        "after": 99
+      }
+    ]
+  },
+  "rejection": "expect(locator).toHaveText(expected) failed\n\nLocator: getByText(/^Total\\s*\\$[\\d,]+\\.\\d\\d$/).visible()\nExpected pattern: /^Total\\s*\\$100\\.00$/\nReceived string:  \"Total$99.00\"\nTimeout: 7000ms\n\nCall log:\n  - Expect \"toHaveText\" getByText(/^Total\\s*\\$[\\d,]+\\.\\d\\d$/).visible() with timeout 7000ms\n  - waiting for getByText(/^Total\\s*\\$[\\d,]+\\.\\d\\d$/).visible()\n    18 × locator resolved to <div class=\"flex items-center justify-between text-ui-fg-base mb-2 txt-medium \">…</div>\n       - unexpected value \"Total$99.00\"\n"
+}

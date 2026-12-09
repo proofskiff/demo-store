@@ -1,0 +1,48 @@
+{
+  "test": "Journey 5: order history shows the placed order > twin: an order list that drops the new order makes expectOrderInHistory reject",
+  "repeatEachIndex": 0,
+  "journey": "05-order-history",
+  "check": "expectOrderInHistory(page, 44)",
+  "fault": {
+    "customerId": "cus_01M9C9NXQABKSFCHW81HBHZZD5",
+    "path": "orders",
+    "removeWhere": {
+      "display_id": 44
+    },
+    "method": "GET",
+    "urlIncludes": "/store/orders",
+    "note": "J5 twin"
+  },
+  "served": {
+    "id": "14f32840-8df3-4161-90f9-bdb60a06d530",
+    "served": true,
+    "servedCount": 1,
+    "firstServed": {
+      "request": 1282,
+      "method": "GET",
+      "url": "/store/orders",
+      "at": "2026-12-09T02:24:17.349Z",
+      "before": "10 element(s)",
+      "after": "9 element(s)"
+    },
+    "lastServed": {
+      "request": 1282,
+      "method": "GET",
+      "url": "/store/orders",
+      "at": "2026-12-09T02:24:17.349Z",
+      "before": "10 element(s)",
+      "after": "9 element(s)"
+    },
+    "requests": [
+      {
+        "request": 1282,
+        "method": "GET",
+        "url": "/store/orders",
+        "at": "2026-12-09T02:24:17.349Z",
+        "before": "10 element(s)",
+        "after": "9 element(s)"
+      }
+    ]
+  },
+  "rejection": "order history lists order #44\n\norder history lists order #44\n\nexpect(received).toContain(expected) // indexOf\n\nExpected value: \"#44\"\nReceived array: [\"#39\", \"#36\", \"#31\", \"#27\", \"#24\", \"#18\", \"#13\", \"#10\", \"#5\"]\n\nCall Log:\n- Timeout 7000ms exceeded while waiting on the predicate"
+}

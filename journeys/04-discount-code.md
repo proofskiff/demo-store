@@ -20,7 +20,7 @@ The code **SAVE10** is listed as applied, a **Discount** line appears, and the *
 Shared check: `expectOrderTotal(page, '$90.00')`.
 
 ## What the twin proves
-After adding the item, the twin registers a fault scoped to *its own* cart id, setting `cart.total = 99`. It applies SAVE10 normally (the Discount line still appears), asserts the proxy **served** the altered total (the proof records `before: 90, after: 99`), and asserts that the **same** `expectOrderTotal(page, '$90.00')` throws an assertion error naming **$99.00**. Timeouts, navigation errors, a missing element or an unserved fault all fail the twin. `test.fail()` is not used, and no HTML is rewritten in the browser.
+After adding the item, the twin registers a fault scoped to *its own* cart id, setting `cart.total = 99`. It applies SAVE10 normally (the Discount line still appears), asserts the proxy **served** the altered total (the proof records `before: 90, after: 99`), and asserts that the **same** `expectOrderTotal(page, '$90.00')` throws an assertion error whose **received value** (`matcherResult.actual`, not the message) is exactly **"Total$99.00"**. Timeouts, navigation errors, a missing element or an unserved fault all fail the twin. `test.fail()` is not used, and no HTML is rewritten in the browser.
 
 ## Out of scope
 - Proves the **displayed** total after the code is checked. It doesn't prove that a payment processor charged $90.00, nor other promotion rules (expiry, usage limits, stacking, percentage codes).

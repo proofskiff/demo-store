@@ -2,7 +2,13 @@
 
 > **Demo, not client work.** It runs the unmodified [Medusa DTC Starter](https://github.com/medusajs/dtc-starter) (MIT) at commit `e28c34a1707b413d3af5cf808a683a22c750f729`. Not affiliated with Medusa.
 
-This pull request adds five Playwright end-to-end tests, one per agreed customer journey. Each journey also has a **twin** test, which proves the check can catch a wrong result: a local fault proxy serves a wrong value for *that test's own* cart, customer or order. The twin then requires the same check to fail with an assertion error naming the wrong value. If the check would pass anyway, or fails for any other reason (timeout, navigation error, missing element, fault not served), the twin fails.
+| Source | Result |
+|---|---|
+| Local run (this evidence) | 24/24 tests passed; 10x screen 100/100 journey runs passed, 0 flaky |
+| GitHub CI | _to be filled in by the lead_ |
+| Independent review | _to be filled in by the lead_ |
+
+This pull request adds five Playwright end-to-end tests, one per agreed customer journey. Each journey also has a **twin** test, which proves the check can catch a wrong result: a local fault proxy serves a wrong value for *that test's own* cart, customer or order. The twin then requires the same check to fail with an assertion error whose **received value** (the assertion's structured `matcherResult.actual`, not its message) is the wrong value that was served. If the check would pass anyway, fails for any other reason (timeout, navigation error, missing element, fault not served), or does not report a received value, the twin fails.
 
 **How it runs:** Postgres 16 → Medusa v2 backend → fault proxy → Next.js storefront, all as local processes (`scripts/stack.sh up`). Seed data comes from documented Admin/Store APIs only: one USD region with no tax, Free Shipping, the system-default manual payment provider, a product at exactly **$100.00** and promotion **SAVE10** for $10 off.
 
@@ -22,12 +28,13 @@ Card: [`journeys/01-sign-up.md`](../journeys/01-sign-up.md)
 
 **Expected outcome:** The account page shows **"Hello Ada"** and **"Signed in as: <the email entered>"**. Shared check: `expectSignedIn(page, { firstName, email })`.
 
-**Pass evidence:** ✅ passed (1.5s) · final screenshot: [screenshots/01-signup.png](screenshots/01-signup.png) · no trace kept (would record the typed password)
+**Pass evidence:** ✅ passed (1.4s) · final screenshot: [screenshots/01-signup.png](screenshots/01-signup.png) · no trace kept (would record the typed password)
 
-**Twin evidence:** ✅ passed (7.8s) · proof: [twins/01-signup.json](twins/01-signup.json)
+**Twin evidence:** ✅ passed (7.6s) · proof: [twins/01-signup.json](twins/01-signup.json)
 
-- Fault, scoped to customer email `signup-twin-mxfi8e31-4uke0h@proofskiff.test`: `customer.first_name`: "Ada" → "Mallory"
-- Served: **yes**, 1×. First on proxy request #1189 `GET /store/customers/me` at 2026-12-09T02:24:05.495Z
+- Fault, scoped to customer email `signup-twin-mxfk4m7n-1irgur@proofskiff.test`: `customer.first_name`: "Ada" → "Mallory"
+- Served: **yes**, 1×. First on proxy request #2815 `GET /store/customers/me` at 2026-12-09T03:17:08.443Z
+- Received value (`matcherResult.actual`): `"Hello Mallory"`
 - Same check `expectSignedIn(page, { firstName: 'Ada', email })` rejected with:
 
 ```text
@@ -56,12 +63,14 @@ Card: [`journeys/02-find-and-add-to-cart.md`](../journeys/02-find-and-add-to-car
 
 **Expected outcome:** The cart table has **one** row for ProofSkiff Field Notebook with quantity **1** and a line total of **$100.00**. Shared check: `expectProductInCart(page, { title, lineTotal: '$100.00' })`.
 
-**Pass evidence:** ✅ passed (2.2s) · final screenshot: [screenshots/02-find-and-add.png](screenshots/02-find-and-add.png) · trace: [traces/02-find-and-add.trace.zip](traces/02-find-and-add.trace.zip)
+**Pass evidence:** ✅ passed (2.0s) · final screenshot: [screenshots/02-find-and-add.png](screenshots/02-find-and-add.png) · trace: [traces/02-find-and-add.trace.zip](traces/02-find-and-add.trace.zip)
 
-**Twin evidence:** ✅ passed (10.0s) · proof: [twins/02-find-and-add.json](twins/02-find-and-add.json)
+**Twin evidence:** ✅ passed (9.8s) · proof: [twins/02-find-and-add.json](twins/02-find-and-add.json)
 
-- Fault, scoped to cart `cart_01M9C9TYJ1GTS4259344J6QTCZ`: `cart.items.0.total`: 200 → 99
-- Served: **yes**, 2×. First on proxy request #1194 `GET /store/carts/cart_01M9C9TYJ1GTS4259344J6QTCZ` at 2026-12-09T02:24:06.497Z
+- Fault, scoped to cart `cart_01M9CCW33H586MPT04EGHRKT4G`: `cart.items.0.total`: 100 → 99
+- Served: **yes**, 2×. First on proxy request #2823 `GET /store/carts/cart_01M9CCW33H586MPT04EGHRKT4G` at 2026-12-09T03:17:09.482Z
+- Checked page rendered from proxy request #2826 `GET /store/carts/cart_01M9CCW33H586MPT04EGHRKT4G` (100 → 99). The checked page was rendered from the last altered cart response served before the check (after the quantity reset to 1: line total before 100 -> after 99). firstServed (before 200) is from the quantity-2 step.
+- Received value (`matcherResult.actual`): `"$100.00$99.00"` (Struck-through original_total ($100.00) followed by the served line total ($99.00); upstream LineItemPrice renders both when total < original_total.)
 - Same check `expectProductInCart(page, { title, lineTotal: '$100.00' })` rejected with:
 
 ```text
@@ -89,12 +98,13 @@ Card: [`journeys/03-checkout.md`](../journeys/03-checkout.md)
 
 **Expected outcome:** The confirmation page says **"Your order was placed successfully."**, shows **"Order number: N"**, and the summary's **Total** row reads **$100.00**. Shared check: `expectOrderConfirmed(page, { total: '$100.00' })`.
 
-**Pass evidence:** ✅ passed (4.1s) · final screenshot: [screenshots/03-checkout.png](screenshots/03-checkout.png) · trace: [traces/03-checkout.trace.zip](traces/03-checkout.trace.zip)
+**Pass evidence:** ✅ passed (3.3s) · final screenshot: [screenshots/03-checkout.png](screenshots/03-checkout.png) · trace: [traces/03-checkout.trace.zip](traces/03-checkout.trace.zip)
 
-**Twin evidence:** ✅ passed (10.8s) · proof: [twins/03-checkout.json](twins/03-checkout.json)
+**Twin evidence:** ✅ passed (10.6s) · proof: [twins/03-checkout.json](twins/03-checkout.json)
 
 - Fault, scoped to customer `cus_01M9C9NW9KBM178F3YHSQXJV95`: `order.total`: 100 → 99
-- Served: **yes**, 1×. First on proxy request #1232 `GET /store/orders/order_01M9C9V337NTC706N640SYJXJ2` at 2026-12-09T02:24:09.992Z
+- Served: **yes**, 1×. First on proxy request #2861 `GET /store/orders/order_01M9CCW76A40VP1T3MCWM7GWFE` at 2026-12-09T03:17:12.630Z
+- Received value (`matcherResult.actual`): `"Total$99.00"`
 - Same check `expectOrderConfirmed(page, { total: '$100.00' })` rejected with:
 
 ```text
@@ -122,12 +132,13 @@ Card: [`journeys/04-discount-code.md`](../journeys/04-discount-code.md)
 
 **Expected outcome:** The code **SAVE10** is listed as applied, a **Discount** line appears, and the **Total** row shows exactly **$90.00**. Shared check: `expectOrderTotal(page, '$90.00')`.
 
-**Pass evidence:** ✅ passed (1.3s) · final screenshot: [screenshots/04-discount.png](screenshots/04-discount.png) · trace: [traces/04-discount.trace.zip](traces/04-discount.trace.zip)
+**Pass evidence:** ✅ passed (1.2s) · final screenshot: [screenshots/04-discount.png](screenshots/04-discount.png) · trace: [traces/04-discount.trace.zip](traces/04-discount.trace.zip)
 
-**Twin evidence:** ✅ passed (8.4s) · proof: [twins/04-discount.json](twins/04-discount.json)
+**Twin evidence:** ✅ passed (8.2s) · proof: [twins/04-discount.json](twins/04-discount.json)
 
-- Fault, scoped to cart `cart_01M9C9V5RK798V0YTVJR8JMRDW`: `cart.total`: 90 → 99
-- Served: **yes**, 2×. First on proxy request #1245 `POST /store/carts/cart_01M9C9V5RK798V0YTVJR8JMRDW` at 2026-12-09T02:24:13.270Z
+- Fault, scoped to cart `cart_01M9CCW9A799M107CRTEPVFY13`: `cart.total`: 90 → 99
+- Served: **yes**, 2×. First on proxy request #2872 `POST /store/carts/cart_01M9CCW9A799M107CRTEPVFY13` at 2026-12-09T03:17:15.197Z
+- Received value (`matcherResult.actual`): `"Total$99.00"`
 - Same check `expectOrderTotal(page, '$90.00')` rejected with:
 
 ```text
@@ -155,21 +166,23 @@ Card: [`journeys/05-order-history.md`](../journeys/05-order-history.md)
 
 **Expected outcome:** The **Orders** page lists **#N**, where N is the order number just placed. Shared check: `expectOrderInHistory(page, N)`.
 
-**Pass evidence:** ✅ passed (3.8s) · final screenshot: [screenshots/05-order-history.png](screenshots/05-order-history.png) · trace: [traces/05-order-history.trace.zip](traces/05-order-history.trace.zip)
+**Pass evidence:** ✅ passed (3.5s) · final screenshot: [screenshots/05-order-history.png](screenshots/05-order-history.png) · trace: [traces/05-order-history.trace.zip](traces/05-order-history.trace.zip)
 
-**Twin evidence:** ✅ passed (10.3s) · proof: [twins/05-order-history.json](twins/05-order-history.json)
+**Twin evidence:** ✅ passed (12.9s) · proof: [twins/05-order-history.json](twins/05-order-history.json)
 
-- Fault, scoped to customer `cus_01M9C9NXQABKSFCHW81HBHZZD5`: removed {"display_id":44} from `orders`
-- Served: **yes**, 1×. First on proxy request #1282 `GET /store/orders` at 2026-12-09T02:24:17.349Z
-- Same check `expectOrderInHistory(page, 44)` rejected with:
+- Fault, scoped to customer `cus_01M9C9NXQABKSFCHW81HBHZZD5`: removed {"display_id":176} from `orders`
+- Served: **yes**, 1×. First on proxy request #2929 `GET /store/orders` at 2026-12-09T03:17:22.666Z
+- Control order #175 placed just before target order #176; the fault removes only the target.
+- Received value (`matcherResult.actual`): `["#175","#171","#170","#168","#163","#157","#153","#150","#146"]`
+- Same check `expectOrderInHistory(page, 176)` rejected with:
 
 ```text
-order history lists order #44
-order history lists order #44
-expect(received).toContain(expected) // indexOf
-Expected value: "#44"
-Received array: ["#39", "#36", "#31", "#27", "#24", "#18", "#13", "#10", "#5"]
-Call Log:
+expect(locator).toContainText(expected) failed
+Locator: getByText(/^#\d+$/)
+Timeout: 7000ms
+- Expected  - 1
++ Received  + 9
+  Array [
 ```
 
 **Doesn't cover:**
@@ -185,7 +198,7 @@ Call Log:
 
 - [ ] The five journeys and their expected outcomes in `journeys/0N-*.md` match what was agreed.
 - [ ] Every normal test passes against the unmodified starter: `scripts/stack.sh up && npx playwright test`.
-- [ ] Every twin shows its fault was **served** and that the **same** check rejected naming the wrong value (`evidence/twins/*.json`).
+- [ ] Every twin shows its fault was **served** and that the **same** check rejected with the wrong value as its received value (`evidence/twins/*.json`).
 - [ ] The 10x screen (`--repeat-each=10 --retries=0`) shows no failures or flakes.
 - [ ] The evidence contains no cookies, tokens or passwords, and the "Doesn't cover" notes are acceptable.
 

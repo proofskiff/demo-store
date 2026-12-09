@@ -76,6 +76,9 @@ if (tenx) {
   fs.copyFileSync(path.join(ROOT, "test-results", "results-10x.json"), path.join(EV, "10x", "results.json"));
 }
 
+const normalRows = rows;
+const normalTotals = normalRows.length ? { passed: normalRows.filter((r) => r.status === "passed").length, total: normalRows.length } : null;
+
 // ---- per-journey evidence ---------------------------------------------------
 const perJourney = [];
 for (const j of JOURNEYS) {
@@ -127,7 +130,13 @@ let md = `# ProofSkiff sample delivery: 5 customer journeys for the Medusa DTC S
 
 > **Demo, not client work.** It runs the unmodified [Medusa DTC Starter](https://github.com/medusajs/dtc-starter) (MIT) at commit \`${upstreamSha}\`. Not affiliated with Medusa.
 
-This pull request adds five Playwright end-to-end tests, one per agreed customer journey. Each journey also has a **twin** test, which proves the check can catch a wrong result: a local fault proxy serves a wrong value for *that test's own* cart, customer or order. The twin then requires the same check to fail with an assertion error naming the wrong value. If the check would pass anyway, or fails for any other reason (timeout, navigation error, missing element, fault not served), the twin fails.
+| Source | Result |
+|---|---|
+| Local run (this evidence) | ${normalTotals ? `${normalTotals.passed}/${normalTotals.total} tests passed` : "not run"}; 10x screen ${tenxTotals ? `${tenxTotals.journeyPassed}/${tenxTotals.journeyTotal} journey runs passed, ${tenxTotals.stats.flaky} flaky` : "not run"} |
+| GitHub CI | _to be filled in by the lead_ |
+| Independent review | _to be filled in by the lead_ |
+
+This pull request adds five Playwright end-to-end tests, one per agreed customer journey. Each journey also has a **twin** test, which proves the check can catch a wrong result: a local fault proxy serves a wrong value for *that test's own* cart, customer or order. The twin then requires the same check to fail with an assertion error whose **received value** (the assertion's structured \`matcherResult.actual\`, not its message) is the wrong value that was served. If the check would pass anyway, fails for any other reason (timeout, navigation error, missing element, fault not served), or does not report a received value, the twin fails.
 
 **How it runs:** Postgres 16 → Medusa v2 backend → fault proxy → Next.js storefront, all as local processes (\`scripts/stack.sh up\`). Seed data comes from documented Admin/Store APIs only: one USD region with no tax, Free Shipping, the system-default manual payment provider, a product at exactly **$100.00** and promotion **SAVE10** for $10 off.
 ${boot ? `\n**Stack boot:** ${boot.total_up_seconds}s for \`stack.sh up\` on an already-built tree. Resident memory: Postgres ${boot.rss_mb.postgres} MB, Medusa ${boot.rss_mb.medusa_backend} MB, fault proxy ${boot.rss_mb.fault_proxy} MB, storefront ${boot.rss_mb.storefront} MB (total ≈ ${boot.rss_mb.total} MB, RSS sum; Postgres shared memory is counted per process).\n` : ""}
@@ -151,12 +160,16 @@ for (const { j, pass, twin, trace, screenshot, proof } of perJourney) {
   if (proof) {
     const f = proof.fault;
     const scope = f.cartId ? `cart \`${f.cartId}\`` : f.customerId ? `customer \`${f.customerId}\`` : f.customerEmail ? `customer email \`${f.customerEmail}\`` : `order \`${f.orderId}\``;
-    const change = f.removeWhere ? `removed ${JSON.stringify(f.removeWhere)} from \`${f.path}\`` : `\`${f.path}\`: ${JSON.stringify(proof.served.firstServed?.before)} → ${JSON.stringify(f.value)}`;
+    const shown = proof.checkedRenderFrom ?? proof.served.firstServed;
+    const change = f.removeWhere ? `removed ${JSON.stringify(f.removeWhere)} from \`${f.path}\`` : `\`${f.path}\`: ${JSON.stringify(shown?.before)} → ${JSON.stringify(f.value)}`;
     const first = proof.served.firstServed;
     const rejection = proof.rejection.split("\n").filter((l) => l.trim() && !/^\s+(-|\d+ ×)/.test(l) && !/^Call log/.test(l)).slice(0, 6).join("\n");
     md += ` · proof: [twins/${j.key}.json](twins/${j.key}.json)\n\n`;
     md += `- Fault, scoped to ${scope}: ${change}\n`;
     md += `- Served: **${proof.served.served ? "yes" : "NO"}**, ${proof.served.servedCount}×. First on proxy request #${first?.request} \`${first?.method} ${first?.url}\` at ${first?.at}\n`;
+    if (proof.checkedRenderFrom) md += `- Checked page rendered from proxy request #${proof.checkedRenderFrom.request} \`${proof.checkedRenderFrom.method} ${proof.checkedRenderFrom.url}\` (${JSON.stringify(proof.checkedRenderFrom.before)} → ${JSON.stringify(proof.checkedRenderFrom.after)}). ${proof.checkedRenderNote ?? ""}\n`;
+    if (proof.controlOrder) md += `- Control order ${proof.controlOrder} placed just before target order ${proof.targetOrder}; the fault removes only the target.\n`;
+    md += `- Received value (\`matcherResult.actual\`): \`${JSON.stringify(proof.received)}\`${proof.receivedNote ? ` (${proof.receivedNote})` : ""}\n`;
     md += `- Same check \`${proof.check}\` rejected with:\n\n\`\`\`text\n${rejection}\n\`\`\`\n`;
   } else {
     md += "\n\n_No twin proof recorded._\n";
@@ -169,7 +182,7 @@ md += `
 
 - [ ] The five journeys and their expected outcomes in \`journeys/0N-*.md\` match what was agreed.
 - [ ] Every normal test passes against the unmodified starter: \`scripts/stack.sh up && npx playwright test\`.
-- [ ] Every twin shows its fault was **served** and that the **same** check rejected naming the wrong value (\`evidence/twins/*.json\`).
+- [ ] Every twin shows its fault was **served** and that the **same** check rejected with the wrong value as its received value (\`evidence/twins/*.json\`).
 - [ ] The 10x screen (\`--repeat-each=10 --retries=0\`) shows no failures or flakes.
 - [ ] The evidence contains no cookies, tokens or passwords, and the "Doesn't cover" notes are acceptable.
 

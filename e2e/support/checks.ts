@@ -38,11 +38,12 @@ export async function expectOrderConfirmed(page: Page, expected: { total: string
   return Number((await numberText.innerText()).replace(/\D/g, ""));
 }
 
-/** Journey 5: the account's order history lists the given order number. */
+/**
+ * Journey 5: the account's order history lists the given order number.
+ * A web-first locator assertion (not expect.poll + toContain) so a failure
+ * reports the received list of order numbers in matcherResult.actual.
+ */
 export async function expectOrderInHistory(page: Page, orderNumber: number) {
   await expect(page.getByRole("heading", { name: "Orders", level: 1 })).toBeVisible();
-  const listed = page.getByText(/^#\d+$/);
-  await expect
-    .poll(async () => listed.allInnerTexts(), { message: `order history lists order #${orderNumber}` })
-    .toContain(`#${orderNumber}`);
+  await expect(page.getByText(/^#\d+$/)).toContainText([new RegExp(`^#${orderNumber}$`)]);
 }

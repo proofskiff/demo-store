@@ -34,9 +34,9 @@ test.describe("Journey 1: sign-up", () => {
     const id = await registerFault(fault);
     try {
       await signUp(page, who);
-      const rejection = await expectCheckRejects(() => expectSignedIn(page, who), /Hello Mallory/);
+      const { received, rejection } = await expectCheckRejects(() => expectSignedIn(page, who), /^Hello Mallory$/);
       const served = await expectFaultServed(id);
-      await recordTwinProof(testInfo, { journey: "01-signup", check: "expectSignedIn(page, { firstName: 'Ada', email })", fault, served, rejection });
+      await recordTwinProof(testInfo, { journey: "01-signup", check: "expectSignedIn(page, { firstName: 'Ada', email })", fault, served, received, rejection });
     } finally {
       await deleteFault(id);
     }

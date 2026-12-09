@@ -4,6 +4,7 @@ import { expectOrderConfirmed, expectOrderInHistory } from "../support/checks";
 import { checkoutWithManualPayment, findAndAddProduct, openCart } from "../support/flows";
 import { deleteFault, expectFaultServed, registerFault, type FaultSpec } from "../support/faults";
 import { expectCheckRejects, recordTwinProof } from "../support/twin";
+import { orderListDroppedTarget } from "../support/received";
 import type { Page } from "@playwright/test";
 import type { SeededCustomer } from "../support/fixtures";
 
@@ -22,15 +23,30 @@ test.describe("Journey 5: order history shows the placed order", () => {
     await page.screenshot({ path: testInfo.outputPath("final-state.png"), fullPage: true });
   });
 
-  test("twin: an order list that drops the new order makes expectOrderInHistory reject", async ({ page, customer }, testInfo) => {
+  test("twin: an order list that drops the new order (control order still listed) makes expectOrderInHistory reject", async ({ page, customer }, testInfo) => {
+    // Control order first, then the target: newest first, so both are on the
+    // first page and the control sits right below the target.
+    const controlOrder = await placeOrder(page, customer);
     const orderNumber = await placeOrder(page, customer);
     const fault: FaultSpec = { customerId: customer.id, path: "orders", removeWhere: { display_id: orderNumber }, method: "GET", urlIncludes: "/store/orders", note: "J5 twin" };
     const id = await registerFault(fault);
     try {
       await page.goto(`/${COUNTRY}/account/orders`);
-      const rejection = await expectCheckRejects(() => expectOrderInHistory(page, orderNumber), new RegExp(`#${orderNumber}\\b`));
+      const { received, rejection } = await expectCheckRejects(
+        () => expectOrderInHistory(page, orderNumber),
+        orderListDroppedTarget({ control: controlOrder, target: orderNumber })
+      );
       const served = await expectFaultServed(id);
-      await recordTwinProof(testInfo, { journey: "05-order-history", check: `expectOrderInHistory(page, ${orderNumber})`, fault, served, rejection });
+      await recordTwinProof(testInfo, {
+        journey: "05-order-history",
+        check: `expectOrderInHistory(page, ${orderNumber})`,
+        controlOrder: `#${controlOrder}`,
+        targetOrder: `#${orderNumber}`,
+        fault,
+        served,
+        received,
+        rejection,
+      });
     } finally {
       await deleteFault(id);
     }

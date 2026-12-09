@@ -4,45 +4,56 @@
   "journey": "02-find-and-add",
   "check": "expectProductInCart(page, { title, lineTotal: '$100.00' })",
   "fault": {
-    "cartId": "cart_01M9C9TYJ1GTS4259344J6QTCZ",
+    "cartId": "cart_01M9CCW33H586MPT04EGHRKT4G",
     "path": "cart.items.0.total",
     "value": 99,
     "note": "J2 twin"
   },
+  "checkedRenderFrom": {
+    "request": 2826,
+    "method": "GET",
+    "url": "/store/carts/cart_01M9CCW33H586MPT04EGHRKT4G",
+    "at": "2026-12-09T03:17:09.877Z",
+    "before": 100,
+    "after": 99
+  },
+  "checkedRenderNote": "The checked page was rendered from the last altered cart response served before the check (after the quantity reset to 1: line total before 100 -> after 99). firstServed (before 200) is from the quantity-2 step.",
+  "received": "$100.00$99.00",
+  "receivedNote": "Struck-through original_total ($100.00) followed by the served line total ($99.00); upstream LineItemPrice renders both when total < original_total.",
   "served": {
-    "id": "d2352c35-4c50-41df-b8b4-5015bf51be93",
+    "id": "ed613373-b404-4690-beb0-9335de5aac59",
     "served": true,
     "servedCount": 2,
     "firstServed": {
-      "request": 1194,
+      "request": 2823,
       "method": "GET",
-      "url": "/store/carts/cart_01M9C9TYJ1GTS4259344J6QTCZ",
-      "at": "2026-12-09T02:24:06.497Z",
+      "url": "/store/carts/cart_01M9CCW33H586MPT04EGHRKT4G",
+      "at": "2026-12-09T03:17:09.482Z",
       "before": 200,
       "after": 99
     },
     "lastServed": {
-      "request": 1197,
+      "request": 2826,
       "method": "GET",
-      "url": "/store/carts/cart_01M9C9TYJ1GTS4259344J6QTCZ",
-      "at": "2026-12-09T02:24:06.870Z",
+      "url": "/store/carts/cart_01M9CCW33H586MPT04EGHRKT4G",
+      "at": "2026-12-09T03:17:09.877Z",
       "before": 100,
       "after": 99
     },
     "requests": [
       {
-        "request": 1194,
+        "request": 2823,
         "method": "GET",
-        "url": "/store/carts/cart_01M9C9TYJ1GTS4259344J6QTCZ",
-        "at": "2026-12-09T02:24:06.497Z",
+        "url": "/store/carts/cart_01M9CCW33H586MPT04EGHRKT4G",
+        "at": "2026-12-09T03:17:09.482Z",
         "before": 200,
         "after": 99
       },
       {
-        "request": 1197,
+        "request": 2826,
         "method": "GET",
-        "url": "/store/carts/cart_01M9C9TYJ1GTS4259344J6QTCZ",
-        "at": "2026-12-09T02:24:06.870Z",
+        "url": "/store/carts/cart_01M9CCW33H586MPT04EGHRKT4G",
+        "at": "2026-12-09T03:17:09.877Z",
         "before": 100,
         "after": 99
       }

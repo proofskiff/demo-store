@@ -1,48 +1,61 @@
 {
-  "test": "Journey 5: order history shows the placed order > twin: an order list that drops the new order makes expectOrderInHistory reject",
+  "test": "Journey 5: order history shows the placed order > twin: an order list that drops the new order (control order still listed) makes expectOrderInHistory reject",
   "repeatEachIndex": 0,
   "journey": "05-order-history",
-  "check": "expectOrderInHistory(page, 44)",
+  "check": "expectOrderInHistory(page, 176)",
+  "controlOrder": "#175",
+  "targetOrder": "#176",
   "fault": {
     "customerId": "cus_01M9C9NXQABKSFCHW81HBHZZD5",
     "path": "orders",
     "removeWhere": {
-      "display_id": 44
+      "display_id": 176
     },
     "method": "GET",
     "urlIncludes": "/store/orders",
     "note": "J5 twin"
   },
   "served": {
-    "id": "14f32840-8df3-4161-90f9-bdb60a06d530",
+    "id": "3e644d5c-589d-4ea0-b426-29eeb23f80bf",
     "served": true,
     "servedCount": 1,
     "firstServed": {
-      "request": 1282,
+      "request": 2929,
       "method": "GET",
       "url": "/store/orders",
-      "at": "2026-12-09T02:24:17.349Z",
+      "at": "2026-12-09T03:17:22.666Z",
       "before": "10 element(s)",
       "after": "9 element(s)"
     },
     "lastServed": {
-      "request": 1282,
+      "request": 2929,
       "method": "GET",
       "url": "/store/orders",
-      "at": "2026-12-09T02:24:17.349Z",
+      "at": "2026-12-09T03:17:22.666Z",
       "before": "10 element(s)",
       "after": "9 element(s)"
     },
     "requests": [
       {
-        "request": 1282,
+        "request": 2929,
         "method": "GET",
         "url": "/store/orders",
-        "at": "2026-12-09T02:24:17.349Z",
+        "at": "2026-12-09T03:17:22.666Z",
         "before": "10 element(s)",
         "after": "9 element(s)"
       }
     ]
   },
-  "rejection": "order history lists order #44\n\norder history lists order #44\n\nexpect(received).toContain(expected) // indexOf\n\nExpected value: \"#44\"\nReceived array: [\"#39\", \"#36\", \"#31\", \"#27\", \"#24\", \"#18\", \"#13\", \"#10\", \"#5\"]\n\nCall Log:\n- Timeout 7000ms exceeded while waiting on the predicate"
+  "received": [
+    "#175",
+    "#171",
+    "#170",
+    "#168",
+    "#163",
+    "#157",
+    "#153",
+    "#150",
+    "#146"
+  ],
+  "rejection": "expect(locator).toContainText(expected) failed\n\nLocator: getByText(/^#\\d+$/)\nTimeout: 7000ms\n- Expected  - 1\n+ Received  + 9\n\n  Array [\n-   /^#176$/,\n+   \"#175\",\n+   \"#171\",\n+   \"#170\",\n+   \"#168\",\n+   \"#163\",\n+   \"#157\",\n+   \"#153\",\n+   \"#150\",\n+   \"#146\",\n  ]\n\nCall log:\n  - Expect \"toContainText\" getByText(/^#\\d+$/) with timeout 7000ms\n  - waiting for getByText(/^#\\d+$/)\n    18 × locator resolved to 9 elements\n"
 }

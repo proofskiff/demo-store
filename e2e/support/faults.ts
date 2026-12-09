@@ -14,11 +14,14 @@ export type FaultSpec = {
   note?: string;
 };
 
+export type ServedRecord = { request: number; method: string; url: string; at: string; before: unknown; after: unknown };
+
 export type ServedReport = {
   id: string;
   served: boolean;
   servedCount: number;
-  firstServed: { request: number; method: string; url: string; at: string; before: unknown; after: unknown } | null;
+  firstServed: ServedRecord | null;
+  lastServed: ServedRecord | null;
   requests: unknown[];
 };
 

@@ -25,8 +25,8 @@ test.describe("Journey 4: discount code SAVE10", () => {
       // The discount line proves the promo was applied; only the total was altered.
       await expect(page.getByText("Discount", { exact: true })).toBeVisible();
       const served = await expectFaultServed(id);
-      const rejection = await expectCheckRejects(() => expectOrderTotal(page, PROMO.discountedTotal), /\$99\.00/);
-      await recordTwinProof(testInfo, { journey: "04-discount", check: "expectOrderTotal(page, '$90.00')", fault, served, rejection });
+      const { received, rejection } = await expectCheckRejects(() => expectOrderTotal(page, PROMO.discountedTotal), /^Total\s*\$99\.00$/);
+      await recordTwinProof(testInfo, { journey: "04-discount", check: "expectOrderTotal(page, '$90.00')", fault, served, received, rejection });
     } finally {
       await deleteFault(id);
     }

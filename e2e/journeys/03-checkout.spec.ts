@@ -23,9 +23,9 @@ test.describe("Journey 3: checkout with the manual test payment", () => {
     const id = await registerFault(fault);
     try {
       await checkoutWithManualPayment(page, customer);
-      const rejection = await expectCheckRejects(() => expectOrderConfirmed(page, { total: PRODUCT.price }), /\$99\.00/);
+      const { received, rejection } = await expectCheckRejects(() => expectOrderConfirmed(page, { total: PRODUCT.price }), /^Total\s*\$99\.00$/);
       const served = await expectFaultServed(id);
-      await recordTwinProof(testInfo, { journey: "03-checkout", check: "expectOrderConfirmed(page, { total: '$100.00' })", fault, served, rejection });
+      await recordTwinProof(testInfo, { journey: "03-checkout", check: "expectOrderConfirmed(page, { total: '$100.00' })", fault, served, received, rejection });
     } finally {
       await deleteFault(id);
     }

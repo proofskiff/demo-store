@@ -12,35 +12,36 @@
     "note": "J3 twin"
   },
   "served": {
-    "id": "739fa64e-e994-4471-bd3e-b4ed8f84cb0f",
+    "id": "6c8b9885-c5d6-4e14-8591-6c19b1f33f51",
     "served": true,
     "servedCount": 1,
     "firstServed": {
-      "request": 1232,
+      "request": 2861,
       "method": "GET",
-      "url": "/store/orders/order_01M9C9V337NTC706N640SYJXJ2",
-      "at": "2026-12-09T02:24:09.992Z",
+      "url": "/store/orders/order_01M9CCW76A40VP1T3MCWM7GWFE",
+      "at": "2026-12-09T03:17:12.630Z",
       "before": 100,
       "after": 99
     },
     "lastServed": {
-      "request": 1232,
+      "request": 2861,
       "method": "GET",
-      "url": "/store/orders/order_01M9C9V337NTC706N640SYJXJ2",
-      "at": "2026-12-09T02:24:09.992Z",
+      "url": "/store/orders/order_01M9CCW76A40VP1T3MCWM7GWFE",
+      "at": "2026-12-09T03:17:12.630Z",
       "before": 100,
       "after": 99
     },
     "requests": [
       {
-        "request": 1232,
+        "request": 2861,
         "method": "GET",
-        "url": "/store/orders/order_01M9C9V337NTC706N640SYJXJ2",
-        "at": "2026-12-09T02:24:09.992Z",
+        "url": "/store/orders/order_01M9CCW76A40VP1T3MCWM7GWFE",
+        "at": "2026-12-09T03:17:12.630Z",
         "before": 100,
         "after": 99
       }
     ]
   },
+  "received": "Total$99.00",
   "rejection": "expect(locator).toHaveText(expected) failed\n\nLocator: getByText(/^Total\\s*\\$[\\d,]+\\.\\d\\d$/).visible()\nExpected pattern: /^Total\\s*\\$100\\.00$/\nReceived string:  \"Total$99.00\"\nTimeout: 7000ms\n\nCall log:\n  - Expect \"toHaveText\" getByText(/^Total\\s*\\$[\\d,]+\\.\\d\\d$/).visible() with timeout 7000ms\n  - waiting for getByText(/^Total\\s*\\$[\\d,]+\\.\\d\\d$/).visible()\n    18 × locator resolved to <div class=\"flex items-center justify-between text-ui-fg-base mb-2 txt-medium \">…</div>\n       - unexpected value \"Total$99.00\"\n"
 }

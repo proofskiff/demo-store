@@ -4,49 +4,50 @@
   "journey": "04-discount",
   "check": "expectOrderTotal(page, '$90.00')",
   "fault": {
-    "cartId": "cart_01M9C9V5RK798V0YTVJR8JMRDW",
+    "cartId": "cart_01M9CCW9A799M107CRTEPVFY13",
     "path": "cart.total",
     "value": 99,
     "note": "J4 twin"
   },
   "served": {
-    "id": "401a317d-d2d9-4f90-9e9c-1f2f9cd32ae8",
+    "id": "7f7ca7f6-2363-4775-8fb1-2b10ae470b49",
     "served": true,
     "servedCount": 2,
     "firstServed": {
-      "request": 1245,
+      "request": 2872,
       "method": "POST",
-      "url": "/store/carts/cart_01M9C9V5RK798V0YTVJR8JMRDW",
-      "at": "2026-12-09T02:24:13.270Z",
+      "url": "/store/carts/cart_01M9CCW9A799M107CRTEPVFY13",
+      "at": "2026-12-09T03:17:15.197Z",
       "before": 90,
       "after": 99
     },
     "lastServed": {
-      "request": 1247,
+      "request": 2873,
       "method": "GET",
-      "url": "/store/carts/cart_01M9C9V5RK798V0YTVJR8JMRDW",
-      "at": "2026-12-09T02:24:13.304Z",
+      "url": "/store/carts/cart_01M9CCW9A799M107CRTEPVFY13",
+      "at": "2026-12-09T03:17:15.219Z",
       "before": 90,
       "after": 99
     },
     "requests": [
       {
-        "request": 1245,
+        "request": 2872,
         "method": "POST",
-        "url": "/store/carts/cart_01M9C9V5RK798V0YTVJR8JMRDW",
-        "at": "2026-12-09T02:24:13.270Z",
+        "url": "/store/carts/cart_01M9CCW9A799M107CRTEPVFY13",
+        "at": "2026-12-09T03:17:15.197Z",
         "before": 90,
         "after": 99
       },
       {
-        "request": 1247,
+        "request": 2873,
         "method": "GET",
-        "url": "/store/carts/cart_01M9C9V5RK798V0YTVJR8JMRDW",
-        "at": "2026-12-09T02:24:13.304Z",
+        "url": "/store/carts/cart_01M9CCW9A799M107CRTEPVFY13",
+        "at": "2026-12-09T03:17:15.219Z",
         "before": 90,
         "after": 99
       }
     ]
   },
+  "received": "Total$99.00",
   "rejection": "expect(locator).toHaveText(expected) failed\n\nLocator: getByText(/^Total\\s*\\$[\\d,]+\\.\\d\\d$/).visible()\nExpected pattern: /^Total\\s*\\$90\\.00$/\nReceived string:  \"Total$99.00\"\nTimeout: 7000ms\n\nCall log:\n  - Expect \"toHaveText\" getByText(/^Total\\s*\\$[\\d,]+\\.\\d\\d$/).visible() with timeout 7000ms\n  - waiting for getByText(/^Total\\s*\\$[\\d,]+\\.\\d\\d$/).visible()\n    18 × locator resolved to <div class=\"flex items-center justify-between text-ui-fg-base mb-2 txt-medium \">…</div>\n       - unexpected value \"Total$99.00\"\n"
 }

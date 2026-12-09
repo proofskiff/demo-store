@@ -229,11 +229,11 @@
         {
           "title": "twin helper self-test",
           "file": "meta/twin-helper.spec.ts",
-          "line": 13,
+          "line": 19,
           "column": 6,
           "specs": [
             {
-              "title": "accepts: assertion error naming the wrong value",
+              "title": "accepts: assertion error whose received value is the wrong value",
               "ok": true,
               "tags": [],
               "tests": [
@@ -248,12 +248,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1633,
+                      "duration": 1619,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-09T02:23:56.809Z",
+                      "startTime": "2026-12-09T03:16:58.230Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -261,9 +261,9 @@
                   "status": "expected"
                 }
               ],
-              "id": "10491c2cd47cb1287ce9-463002ff0019c851faeb",
+              "id": "10491c2cd47cb1287ce9-06f04dac93bc3929c254",
               "file": "meta/twin-helper.spec.ts",
-              "line": 15,
+              "line": 21,
               "column": 3
             },
             {
@@ -282,12 +282,12 @@
                       "workerIndex": 1,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 175,
+                      "duration": 134,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-09T02:23:56.796Z",
+                      "startTime": "2026-12-09T03:16:58.230Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -297,11 +297,11 @@
               ],
               "id": "10491c2cd47cb1287ce9-25ff00444b386e440af1",
               "file": "meta/twin-helper.spec.ts",
-              "line": 21,
+              "line": 28,
               "column": 3
             },
             {
-              "title": "rejects: wrong value not named",
+              "title": "rejects: received value is not the wrong value",
               "ok": true,
               "tags": [],
               "tests": [
@@ -316,12 +316,12 @@
                       "workerIndex": 2,
                       "parallelIndex": 2,
                       "status": "passed",
-                      "duration": 1645,
+                      "duration": 1613,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-09T02:23:56.810Z",
+                      "startTime": "2026-12-09T03:16:58.241Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -329,9 +329,9 @@
                   "status": "expected"
                 }
               ],
-              "id": "10491c2cd47cb1287ce9-2164b0d823b068429e7e",
+              "id": "10491c2cd47cb1287ce9-1637035e05e5cabf05c0",
               "file": "meta/twin-helper.spec.ts",
-              "line": 26,
+              "line": 33,
               "column": 3
             },
             {
@@ -350,12 +350,12 @@
                       "workerIndex": 3,
                       "parallelIndex": 3,
                       "status": "passed",
-                      "duration": 1610,
+                      "duration": 1614,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-09T02:23:56.795Z",
+                      "startTime": "2026-12-09T03:16:58.235Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -365,7 +365,7 @@
               ],
               "id": "10491c2cd47cb1287ce9-032dd1b3a878f16e9646",
               "file": "meta/twin-helper.spec.ts",
-              "line": 31,
+              "line": 38,
               "column": 3
             },
             {
@@ -384,12 +384,12 @@
                       "workerIndex": 1,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 87,
+                      "duration": 86,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-09T02:23:57.051Z",
+                      "startTime": "2026-12-09T03:16:58.430Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -399,7 +399,7 @@
               ],
               "id": "10491c2cd47cb1287ce9-8fad0e6e703ef3f90471",
               "file": "meta/twin-helper.spec.ts",
-              "line": 36,
+              "line": 43,
               "column": 3
             },
             {
@@ -418,12 +418,12 @@
                       "workerIndex": 1,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 1063,
+                      "duration": 1062,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-09T02:23:57.148Z",
+                      "startTime": "2026-12-09T03:16:58.525Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -433,7 +433,245 @@
               ],
               "id": "10491c2cd47cb1287ce9-ba8f94e7733cd4a34f0b",
               "file": "meta/twin-helper.spec.ts",
-              "line": 45,
+              "line": 52,
+              "column": 3
+            },
+            {
+              "title": "rejects: wrong value only in the check's custom message",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1562,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:16:59.595Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-004d59e08e95dd3f1395",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 62,
+              "column": 3
+            },
+            {
+              "title": "rejects: wrong value only in the check's expected value",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1566,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:16:59.917Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-183fadfea74c75c75637",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 68,
+              "column": 3
+            },
+            {
+              "title": "rejects: assertion without a received value (expect.poll + toContain)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 441,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:16:59.917Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-041783f830813eeeb108",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 73,
+              "column": 3
+            },
+            {
+              "title": "J5 rejects: empty received order list",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 1587,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:16:59.928Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-a664bd66a9f4a1cd6f31",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 81,
+              "column": 3
+            },
+            {
+              "title": "J5 rejects: received list without the control order",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 1585,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:17:00.366Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-7228670617722651257a",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 87,
+              "column": 3
+            },
+            {
+              "title": "J5 rejects: received list still contains the target order",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1597,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:17:01.170Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-f1891cb769f208e16a69",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 94,
+              "column": 3
+            },
+            {
+              "title": "J5 accepts: received list has the control order and not the target",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1588,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:17:01.492Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-d8f249aac166a92d307a",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 104,
               "column": 3
             }
           ]
@@ -460,14 +698,14 @@
               "results": [
                 {
                   "workerIndex": 4,
-                  "parallelIndex": 1,
+                  "parallelIndex": 2,
                   "status": "passed",
-                  "duration": 5281,
+                  "duration": 5234,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T02:23:58.538Z",
+                  "startTime": "2026-12-09T03:17:01.829Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -511,12 +749,12 @@
                       "workerIndex": 5,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1496,
+                      "duration": 1445,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-09T02:24:04.268Z",
+                      "startTime": "2026-12-09T03:17:07.465Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -545,18 +783,18 @@
                       "workerIndex": 6,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 7789,
+                      "duration": 7575,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-09T02:24:04.265Z",
+                      "startTime": "2026-12-09T03:17:07.464Z",
                       "annotations": [],
                       "attachments": [
                         {
                           "name": "twin-proof.json",
                           "contentType": "application/json",
-                          "body": "ewogICJ0ZXN0IjogIkpvdXJuZXkgMTogc2lnbi11cCA+IHR3aW46IGEgc2VydmVkIHdyb25nIGZpcnN0IG5hbWUgbWFrZXMgZXhwZWN0U2lnbmVkSW4gcmVqZWN0IiwKICAicmVwZWF0RWFjaEluZGV4IjogMCwKICAiam91cm5leSI6ICIwMS1zaWdudXAiLAogICJjaGVjayI6ICJleHBlY3RTaWduZWRJbihwYWdlLCB7IGZpcnN0TmFtZTogJ0FkYScsIGVtYWlsIH0pIiwKICAiZmF1bHQiOiB7CiAgICAiY3VzdG9tZXJFbWFpbCI6ICJzaWdudXAtdHdpbi1teGZpOGUzMS00dWtlMGhAcHJvb2Zza2lmZi50ZXN0IiwKICAgICJwYXRoIjogImN1c3RvbWVyLmZpcnN0X25hbWUiLAogICAgInZhbHVlIjogIk1hbGxvcnkiLAogICAgInVybEluY2x1ZGVzIjogIi9zdG9yZS9jdXN0b21lcnMvbWUiLAogICAgIm5vdGUiOiAiSjEgdHdpbiIKICB9LAogICJzZXJ2ZWQiOiB7CiAgICAiaWQiOiAiMDEwNTllYjktMTIzOS00ODFlLTkwN2UtNzAxZjM4ODJiMDg3IiwKICAgICJzZXJ2ZWQiOiB0cnVlLAogICAgInNlcnZlZENvdW50IjogMSwKICAgICJmaXJzdFNlcnZlZCI6IHsKICAgICAgInJlcXVlc3QiOiAxMTg5LAogICAgICAibWV0aG9kIjogIkdFVCIsCiAgICAgICJ1cmwiOiAiL3N0b3JlL2N1c3RvbWVycy9tZSIsCiAgICAgICJhdCI6ICIyMDI2LTEyLTA5VDAyOjI0OjA1LjQ5NVoiLAogICAgICAiYmVmb3JlIjogIkFkYSIsCiAgICAgICJhZnRlciI6ICJNYWxsb3J5IgogICAgfSwKICAgICJsYXN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDExODksCiAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgInVybCI6ICIvc3RvcmUvY3VzdG9tZXJzL21lIiwKICAgICAgImF0IjogIjIwMjYtMTItMDlUMDI6MjQ6MDUuNDk1WiIsCiAgICAgICJiZWZvcmUiOiAiQWRhIiwKICAgICAgImFmdGVyIjogIk1hbGxvcnkiCiAgICB9LAogICAgInJlcXVlc3RzIjogWwogICAgICB7CiAgICAgICAgInJlcXVlc3QiOiAxMTg5LAogICAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgICAidXJsIjogIi9zdG9yZS9jdXN0b21lcnMvbWUiLAogICAgICAgICJhdCI6ICIyMDI2LTEyLTA5VDAyOjI0OjA1LjQ5NVoiLAogICAgICAgICJiZWZvcmUiOiAiQWRhIiwKICAgICAgICAiYWZ0ZXIiOiAiTWFsbG9yeSIKICAgICAgfQogICAgXQogIH0sCiAgInJlamVjdGlvbiI6ICJleHBlY3QobG9jYXRvcikudG9IYXZlVGV4dChleHBlY3RlZCkgZmFpbGVkXG5cbkxvY2F0b3I6ICBnZXRCeVRleHQoL15IZWxsb1xcYi8pLnZpc2libGUoKVxuRXhwZWN0ZWQ6IFwiSGVsbG8gQWRhXCJcblJlY2VpdmVkOiBcIkhlbGxvIE1hbGxvcnlcIlxuVGltZW91dDogIDcwMDBtc1xuXG5DYWxsIGxvZzpcbiAgLSBFeHBlY3QgXCJ0b0hhdmVUZXh0XCIgZ2V0QnlUZXh0KC9eSGVsbG9cXGIvKS52aXNpYmxlKCkgd2l0aCB0aW1lb3V0IDcwMDBtc1xuICAtIHdhaXRpbmcgZm9yIGdldEJ5VGV4dCgvXkhlbGxvXFxiLykudmlzaWJsZSgpXG4gICAgMTMgw5cgbG9jYXRvciByZXNvbHZlZCB0byA8c3BhbiBkYXRhLXZhbHVlPVwiTWFsbG9yeVwiIGRhdGEtdGVzdGlkPVwid2VsY29tZS1tZXNzYWdlXCI+SGVsbG8gTWFsbG9yeTwvc3Bhbj5cbiAgICAgICAtIHVuZXhwZWN0ZWQgdmFsdWUgXCJIZWxsbyBNYWxsb3J5XCJcbiIKfQ=="
+                          "body": "ewogICJ0ZXN0IjogIkpvdXJuZXkgMTogc2lnbi11cCA+IHR3aW46IGEgc2VydmVkIHdyb25nIGZpcnN0IG5hbWUgbWFrZXMgZXhwZWN0U2lnbmVkSW4gcmVqZWN0IiwKICAicmVwZWF0RWFjaEluZGV4IjogMCwKICAiam91cm5leSI6ICIwMS1zaWdudXAiLAogICJjaGVjayI6ICJleHBlY3RTaWduZWRJbihwYWdlLCB7IGZpcnN0TmFtZTogJ0FkYScsIGVtYWlsIH0pIiwKICAiZmF1bHQiOiB7CiAgICAiY3VzdG9tZXJFbWFpbCI6ICJzaWdudXAtdHdpbi1teGZrNG03bi0xaXJndXJAcHJvb2Zza2lmZi50ZXN0IiwKICAgICJwYXRoIjogImN1c3RvbWVyLmZpcnN0X25hbWUiLAogICAgInZhbHVlIjogIk1hbGxvcnkiLAogICAgInVybEluY2x1ZGVzIjogIi9zdG9yZS9jdXN0b21lcnMvbWUiLAogICAgIm5vdGUiOiAiSjEgdHdpbiIKICB9LAogICJzZXJ2ZWQiOiB7CiAgICAiaWQiOiAiMGM5MTk0OTQtMWQ2NC00MWJmLWJjZWEtOTZhNGRhODg3MGFjIiwKICAgICJzZXJ2ZWQiOiB0cnVlLAogICAgInNlcnZlZENvdW50IjogMSwKICAgICJmaXJzdFNlcnZlZCI6IHsKICAgICAgInJlcXVlc3QiOiAyODE1LAogICAgICAibWV0aG9kIjogIkdFVCIsCiAgICAgICJ1cmwiOiAiL3N0b3JlL2N1c3RvbWVycy9tZSIsCiAgICAgICJhdCI6ICIyMDI2LTEyLTA5VDAzOjE3OjA4LjQ0M1oiLAogICAgICAiYmVmb3JlIjogIkFkYSIsCiAgICAgICJhZnRlciI6ICJNYWxsb3J5IgogICAgfSwKICAgICJsYXN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDI4MTUsCiAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgInVybCI6ICIvc3RvcmUvY3VzdG9tZXJzL21lIiwKICAgICAgImF0IjogIjIwMjYtMTItMDlUMDM6MTc6MDguNDQzWiIsCiAgICAgICJiZWZvcmUiOiAiQWRhIiwKICAgICAgImFmdGVyIjogIk1hbGxvcnkiCiAgICB9LAogICAgInJlcXVlc3RzIjogWwogICAgICB7CiAgICAgICAgInJlcXVlc3QiOiAyODE1LAogICAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgICAidXJsIjogIi9zdG9yZS9jdXN0b21lcnMvbWUiLAogICAgICAgICJhdCI6ICIyMDI2LTEyLTA5VDAzOjE3OjA4LjQ0M1oiLAogICAgICAgICJiZWZvcmUiOiAiQWRhIiwKICAgICAgICAiYWZ0ZXIiOiAiTWFsbG9yeSIKICAgICAgfQogICAgXQogIH0sCiAgInJlY2VpdmVkIjogIkhlbGxvIE1hbGxvcnkiLAogICJyZWplY3Rpb24iOiAiZXhwZWN0KGxvY2F0b3IpLnRvSGF2ZVRleHQoZXhwZWN0ZWQpIGZhaWxlZFxuXG5Mb2NhdG9yOiAgZ2V0QnlUZXh0KC9eSGVsbG9cXGIvKS52aXNpYmxlKClcbkV4cGVjdGVkOiBcIkhlbGxvIEFkYVwiXG5SZWNlaXZlZDogXCJIZWxsbyBNYWxsb3J5XCJcblRpbWVvdXQ6ICA3MDAwbXNcblxuQ2FsbCBsb2c6XG4gIC0gRXhwZWN0IFwidG9IYXZlVGV4dFwiIGdldEJ5VGV4dCgvXkhlbGxvXFxiLykudmlzaWJsZSgpIHdpdGggdGltZW91dCA3MDAwbXNcbiAgLSB3YWl0aW5nIGZvciBnZXRCeVRleHQoL15IZWxsb1xcYi8pLnZpc2libGUoKVxuICAgIDEzIMOXIGxvY2F0b3IgcmVzb2x2ZWQgdG8gPHNwYW4gZGF0YS12YWx1ZT1cIk1hbGxvcnlcIiBkYXRhLXRlc3RpZD1cIndlbGNvbWUtbWVzc2FnZVwiPkhlbGxvIE1hbGxvcnk8L3NwYW4+XG4gICAgICAgLSB1bmV4cGVjdGVkIHZhbHVlIFwiSGVsbG8gTWFsbG9yeVwiXG4iCn0="
                         }
                       ]
                     }
@@ -602,12 +840,12 @@
                       "workerIndex": 7,
                       "parallelIndex": 2,
                       "status": "passed",
-                      "duration": 2245,
+                      "duration": 1994,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-09T02:24:04.257Z",
+                      "startTime": "2026-12-09T03:17:07.469Z",
                       "annotations": [],
                       "attachments": [
                         {
@@ -642,18 +880,18 @@
                       "workerIndex": 8,
                       "parallelIndex": 3,
                       "status": "passed",
-                      "duration": 10041,
+                      "duration": 9810,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-09T02:24:04.256Z",
+                      "startTime": "2026-12-09T03:17:07.469Z",
                       "annotations": [],
                       "attachments": [
                         {
                           "name": "twin-proof.json",
                           "contentType": "application/json",
-                          "body": "ewogICJ0ZXN0IjogIkpvdXJuZXkgMjogZmluZCB0aGUgcHJvZHVjdCBhbmQgYWRkIGl0IHRvIHRoZSBjYXJ0ID4gdHdpbjogYSBzZXJ2ZWQgd3JvbmcgbGluZSB0b3RhbCAoJDk5LjAwKSBtYWtlcyBleHBlY3RQcm9kdWN0SW5DYXJ0IHJlamVjdCIsCiAgInJlcGVhdEVhY2hJbmRleCI6IDAsCiAgImpvdXJuZXkiOiAiMDItZmluZC1hbmQtYWRkIiwKICAiY2hlY2siOiAiZXhwZWN0UHJvZHVjdEluQ2FydChwYWdlLCB7IHRpdGxlLCBsaW5lVG90YWw6ICckMTAwLjAwJyB9KSIsCiAgImZhdWx0IjogewogICAgImNhcnRJZCI6ICJjYXJ0XzAxTTlDOVRZSjFHVFM0MjU5MzQ0SjZRVENaIiwKICAgICJwYXRoIjogImNhcnQuaXRlbXMuMC50b3RhbCIsCiAgICAidmFsdWUiOiA5OSwKICAgICJub3RlIjogIkoyIHR3aW4iCiAgfSwKICAic2VydmVkIjogewogICAgImlkIjogImQyMzUyYzM1LTRjNTAtNDFkZi1iOGI0LTUwMTViZjUxYmU5MyIsCiAgICAic2VydmVkIjogdHJ1ZSwKICAgICJzZXJ2ZWRDb3VudCI6IDIsCiAgICAiZmlyc3RTZXJ2ZWQiOiB7CiAgICAgICJyZXF1ZXN0IjogMTE5NCwKICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAidXJsIjogIi9zdG9yZS9jYXJ0cy9jYXJ0XzAxTTlDOVRZSjFHVFM0MjU5MzQ0SjZRVENaIiwKICAgICAgImF0IjogIjIwMjYtMTItMDlUMDI6MjQ6MDYuNDk3WiIsCiAgICAgICJiZWZvcmUiOiAyMDAsCiAgICAgICJhZnRlciI6IDk5CiAgICB9LAogICAgImxhc3RTZXJ2ZWQiOiB7CiAgICAgICJyZXF1ZXN0IjogMTE5NywKICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAidXJsIjogIi9zdG9yZS9jYXJ0cy9jYXJ0XzAxTTlDOVRZSjFHVFM0MjU5MzQ0SjZRVENaIiwKICAgICAgImF0IjogIjIwMjYtMTItMDlUMDI6MjQ6MDYuODcwWiIsCiAgICAgICJiZWZvcmUiOiAxMDAsCiAgICAgICJhZnRlciI6IDk5CiAgICB9LAogICAgInJlcXVlc3RzIjogWwogICAgICB7CiAgICAgICAgInJlcXVlc3QiOiAxMTk0LAogICAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgICAidXJsIjogIi9zdG9yZS9jYXJ0cy9jYXJ0XzAxTTlDOVRZSjFHVFM0MjU5MzQ0SjZRVENaIiwKICAgICAgICAiYXQiOiAiMjAyNi0xMi0wOVQwMjoyNDowNi40OTdaIiwKICAgICAgICAiYmVmb3JlIjogMjAwLAogICAgICAgICJhZnRlciI6IDk5CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAicmVxdWVzdCI6IDExOTcsCiAgICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAgICJ1cmwiOiAiL3N0b3JlL2NhcnRzL2NhcnRfMDFNOUM5VFlKMUdUUzQyNTkzNDRKNlFUQ1oiLAogICAgICAgICJhdCI6ICIyMDI2LTEyLTA5VDAyOjI0OjA2Ljg3MFoiLAogICAgICAgICJiZWZvcmUiOiAxMDAsCiAgICAgICAgImFmdGVyIjogOTkKICAgICAgfQogICAgXQogIH0sCiAgInJlamVjdGlvbiI6ICJleHBlY3QobG9jYXRvcikudG9IYXZlVGV4dChleHBlY3RlZCkgZmFpbGVkXG5cbkxvY2F0b3I6ICBnZXRCeVJvbGUoJ3JvdycsIHsgbmFtZTogL1Byb29mU2tpZmYgRmllbGQgTm90ZWJvb2svIH0pLmdldEJ5Um9sZSgnY2VsbCcpLmxhc3QoKVxuRXhwZWN0ZWQ6IFwiJDEwMC4wMFwiXG5SZWNlaXZlZDogXCIkMTAwLjAwJDk5LjAwXCJcblRpbWVvdXQ6ICA3MDAwbXNcblxuQ2FsbCBsb2c6XG4gIC0gRXhwZWN0IFwidG9IYXZlVGV4dFwiIGdldEJ5Um9sZSgncm93JywgeyBuYW1lOiAvUHJvb2ZTa2lmZiBGaWVsZCBOb3RlYm9vay8gfSkuZ2V0QnlSb2xlKCdjZWxsJykubGFzdCgpIHdpdGggdGltZW91dCA3MDAwbXNcbiAgLSB3YWl0aW5nIGZvciBnZXRCeVJvbGUoJ3JvdycsIHsgbmFtZTogL1Byb29mU2tpZmYgRmllbGQgTm90ZWJvb2svIH0pLmdldEJ5Um9sZSgnY2VsbCcpLmxhc3QoKVxuICAgIDE4IMOXIGxvY2F0b3IgcmVzb2x2ZWQgdG8gPHRkIGNsYXNzPVwicC00IGFsaWduLW1pZGRsZSBbJjpoYXMoW3JvbGU9Y2hlY2tib3hdKV06cHItMCAhcHItMFwiPuKApjwvdGQ+XG4gICAgICAgLSB1bmV4cGVjdGVkIHZhbHVlIFwiJDEwMC4wMCQ5OS4wMFwiXG4iCn0="
+                          "body": "ewogICJ0ZXN0IjogIkpvdXJuZXkgMjogZmluZCB0aGUgcHJvZHVjdCBhbmQgYWRkIGl0IHRvIHRoZSBjYXJ0ID4gdHdpbjogYSBzZXJ2ZWQgd3JvbmcgbGluZSB0b3RhbCAoJDk5LjAwKSBtYWtlcyBleHBlY3RQcm9kdWN0SW5DYXJ0IHJlamVjdCIsCiAgInJlcGVhdEVhY2hJbmRleCI6IDAsCiAgImpvdXJuZXkiOiAiMDItZmluZC1hbmQtYWRkIiwKICAiY2hlY2siOiAiZXhwZWN0UHJvZHVjdEluQ2FydChwYWdlLCB7IHRpdGxlLCBsaW5lVG90YWw6ICckMTAwLjAwJyB9KSIsCiAgImZhdWx0IjogewogICAgImNhcnRJZCI6ICJjYXJ0XzAxTTlDQ1czM0g1ODZNUFQwNEVHSFJLVDRHIiwKICAgICJwYXRoIjogImNhcnQuaXRlbXMuMC50b3RhbCIsCiAgICAidmFsdWUiOiA5OSwKICAgICJub3RlIjogIkoyIHR3aW4iCiAgfSwKICAiY2hlY2tlZFJlbmRlckZyb20iOiB7CiAgICAicmVxdWVzdCI6IDI4MjYsCiAgICAibWV0aG9kIjogIkdFVCIsCiAgICAidXJsIjogIi9zdG9yZS9jYXJ0cy9jYXJ0XzAxTTlDQ1czM0g1ODZNUFQwNEVHSFJLVDRHIiwKICAgICJhdCI6ICIyMDI2LTEyLTA5VDAzOjE3OjA5Ljg3N1oiLAogICAgImJlZm9yZSI6IDEwMCwKICAgICJhZnRlciI6IDk5CiAgfSwKICAiY2hlY2tlZFJlbmRlck5vdGUiOiAiVGhlIGNoZWNrZWQgcGFnZSB3YXMgcmVuZGVyZWQgZnJvbSB0aGUgbGFzdCBhbHRlcmVkIGNhcnQgcmVzcG9uc2Ugc2VydmVkIGJlZm9yZSB0aGUgY2hlY2sgKGFmdGVyIHRoZSBxdWFudGl0eSByZXNldCB0byAxOiBsaW5lIHRvdGFsIGJlZm9yZSAxMDAgLT4gYWZ0ZXIgOTkpLiBmaXJzdFNlcnZlZCAoYmVmb3JlIDIwMCkgaXMgZnJvbSB0aGUgcXVhbnRpdHktMiBzdGVwLiIsCiAgInJlY2VpdmVkIjogIiQxMDAuMDAkOTkuMDAiLAogICJyZWNlaXZlZE5vdGUiOiAiU3RydWNrLXRocm91Z2ggb3JpZ2luYWxfdG90YWwgKCQxMDAuMDApIGZvbGxvd2VkIGJ5IHRoZSBzZXJ2ZWQgbGluZSB0b3RhbCAoJDk5LjAwKTsgdXBzdHJlYW0gTGluZUl0ZW1QcmljZSByZW5kZXJzIGJvdGggd2hlbiB0b3RhbCA8IG9yaWdpbmFsX3RvdGFsLiIsCiAgInNlcnZlZCI6IHsKICAgICJpZCI6ICJlZDYxMzM3My1iNDA0LTQ2OTAtYmViMC05MzM1ZGU1YWFjNTkiLAogICAgInNlcnZlZCI6IHRydWUsCiAgICAic2VydmVkQ291bnQiOiAyLAogICAgImZpcnN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDI4MjMsCiAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgInVybCI6ICIvc3RvcmUvY2FydHMvY2FydF8wMU05Q0NXMzNINTg2TVBUMDRFR0hSS1Q0RyIsCiAgICAgICJhdCI6ICIyMDI2LTEyLTA5VDAzOjE3OjA5LjQ4MloiLAogICAgICAiYmVmb3JlIjogMjAwLAogICAgICAiYWZ0ZXIiOiA5OQogICAgfSwKICAgICJsYXN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDI4MjYsCiAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgInVybCI6ICIvc3RvcmUvY2FydHMvY2FydF8wMU05Q0NXMzNINTg2TVBUMDRFR0hSS1Q0RyIsCiAgICAgICJhdCI6ICIyMDI2LTEyLTA5VDAzOjE3OjA5Ljg3N1oiLAogICAgICAiYmVmb3JlIjogMTAwLAogICAgICAiYWZ0ZXIiOiA5OQogICAgfSwKICAgICJyZXF1ZXN0cyI6IFsKICAgICAgewogICAgICAgICJyZXF1ZXN0IjogMjgyMywKICAgICAgICAibWV0aG9kIjogIkdFVCIsCiAgICAgICAgInVybCI6ICIvc3RvcmUvY2FydHMvY2FydF8wMU05Q0NXMzNINTg2TVBUMDRFR0hSS1Q0RyIsCiAgICAgICAgImF0IjogIjIwMjYtMTItMDlUMDM6MTc6MDkuNDgyWiIsCiAgICAgICAgImJlZm9yZSI6IDIwMCwKICAgICAgICAiYWZ0ZXIiOiA5OQogICAgICB9LAogICAgICB7CiAgICAgICAgInJlcXVlc3QiOiAyODI2LAogICAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgICAidXJsIjogIi9zdG9yZS9jYXJ0cy9jYXJ0XzAxTTlDQ1czM0g1ODZNUFQwNEVHSFJLVDRHIiwKICAgICAgICAiYXQiOiAiMjAyNi0xMi0wOVQwMzoxNzowOS44NzdaIiwKICAgICAgICAiYmVmb3JlIjogMTAwLAogICAgICAgICJhZnRlciI6IDk5CiAgICAgIH0KICAgIF0KICB9LAogICJyZWplY3Rpb24iOiAiZXhwZWN0KGxvY2F0b3IpLnRvSGF2ZVRleHQoZXhwZWN0ZWQpIGZhaWxlZFxuXG5Mb2NhdG9yOiAgZ2V0QnlSb2xlKCdyb3cnLCB7IG5hbWU6IC9Qcm9vZlNraWZmIEZpZWxkIE5vdGVib29rLyB9KS5nZXRCeVJvbGUoJ2NlbGwnKS5sYXN0KClcbkV4cGVjdGVkOiBcIiQxMDAuMDBcIlxuUmVjZWl2ZWQ6IFwiJDEwMC4wMCQ5OS4wMFwiXG5UaW1lb3V0OiAgNzAwMG1zXG5cbkNhbGwgbG9nOlxuICAtIEV4cGVjdCBcInRvSGF2ZVRleHRcIiBnZXRCeVJvbGUoJ3JvdycsIHsgbmFtZTogL1Byb29mU2tpZmYgRmllbGQgTm90ZWJvb2svIH0pLmdldEJ5Um9sZSgnY2VsbCcpLmxhc3QoKSB3aXRoIHRpbWVvdXQgNzAwMG1zXG4gIC0gd2FpdGluZyBmb3IgZ2V0QnlSb2xlKCdyb3cnLCB7IG5hbWU6IC9Qcm9vZlNraWZmIEZpZWxkIE5vdGVib29rLyB9KS5nZXRCeVJvbGUoJ2NlbGwnKS5sYXN0KClcbiAgICAxOCDDlyBsb2NhdG9yIHJlc29sdmVkIHRvIDx0ZCBjbGFzcz1cInAtNCBhbGlnbi1taWRkbGUgWyY6aGFzKFtyb2xlPWNoZWNrYm94XSldOnByLTAgIXByLTBcIj7igKY8L3RkPlxuICAgICAgIC0gdW5leHBlY3RlZCB2YWx1ZSBcIiQxMDAuMDAkOTkuMDBcIlxuIgp9"
                         },
                         {
                           "name": "trace",
@@ -704,12 +942,12 @@
                       "workerIndex": 9,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4085,
+                      "duration": 3296,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-09T02:24:06.237Z",
+                      "startTime": "2026-12-09T03:17:09.346Z",
                       "annotations": [],
                       "attachments": [
                         {
@@ -744,18 +982,18 @@
                       "workerIndex": 7,
                       "parallelIndex": 2,
                       "status": "passed",
-                      "duration": 10783,
+                      "duration": 10554,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-09T02:24:06.761Z",
+                      "startTime": "2026-12-09T03:17:09.630Z",
                       "annotations": [],
                       "attachments": [
                         {
                           "name": "twin-proof.json",
                           "contentType": "application/json",
-                          "body": "ewogICJ0ZXN0IjogIkpvdXJuZXkgMzogY2hlY2tvdXQgd2l0aCB0aGUgbWFudWFsIHRlc3QgcGF5bWVudCA+IHR3aW46IGEgc2VydmVkIHdyb25nIG9yZGVyIHRvdGFsICgkOTkuMDApIG1ha2VzIGV4cGVjdE9yZGVyQ29uZmlybWVkIHJlamVjdCIsCiAgInJlcGVhdEVhY2hJbmRleCI6IDAsCiAgImpvdXJuZXkiOiAiMDMtY2hlY2tvdXQiLAogICJjaGVjayI6ICJleHBlY3RPcmRlckNvbmZpcm1lZChwYWdlLCB7IHRvdGFsOiAnJDEwMC4wMCcgfSkiLAogICJmYXVsdCI6IHsKICAgICJjdXN0b21lcklkIjogImN1c18wMU05QzlOVzlLQk0xNzhGM1lIU1FYSlY5NSIsCiAgICAicGF0aCI6ICJvcmRlci50b3RhbCIsCiAgICAidmFsdWUiOiA5OSwKICAgICJtZXRob2QiOiAiR0VUIiwKICAgICJ1cmxJbmNsdWRlcyI6ICIvc3RvcmUvb3JkZXJzLyIsCiAgICAibm90ZSI6ICJKMyB0d2luIgogIH0sCiAgInNlcnZlZCI6IHsKICAgICJpZCI6ICI3MzlmYTY0ZS1lOTk0LTQ0NzEtYmQzZS1iNGVkOGY4NGNiMGYiLAogICAgInNlcnZlZCI6IHRydWUsCiAgICAic2VydmVkQ291bnQiOiAxLAogICAgImZpcnN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDEyMzIsCiAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgInVybCI6ICIvc3RvcmUvb3JkZXJzL29yZGVyXzAxTTlDOVYzMzdOVEM3MDZONjQwU1lKWEoyIiwKICAgICAgImF0IjogIjIwMjYtMTItMDlUMDI6MjQ6MDkuOTkyWiIsCiAgICAgICJiZWZvcmUiOiAxMDAsCiAgICAgICJhZnRlciI6IDk5CiAgICB9LAogICAgImxhc3RTZXJ2ZWQiOiB7CiAgICAgICJyZXF1ZXN0IjogMTIzMiwKICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAidXJsIjogIi9zdG9yZS9vcmRlcnMvb3JkZXJfMDFNOUM5VjMzN05UQzcwNk42NDBTWUpYSjIiLAogICAgICAiYXQiOiAiMjAyNi0xMi0wOVQwMjoyNDowOS45OTJaIiwKICAgICAgImJlZm9yZSI6IDEwMCwKICAgICAgImFmdGVyIjogOTkKICAgIH0sCiAgICAicmVxdWVzdHMiOiBbCiAgICAgIHsKICAgICAgICAicmVxdWVzdCI6IDEyMzIsCiAgICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAgICJ1cmwiOiAiL3N0b3JlL29yZGVycy9vcmRlcl8wMU05QzlWMzM3TlRDNzA2TjY0MFNZSlhKMiIsCiAgICAgICAgImF0IjogIjIwMjYtMTItMDlUMDI6MjQ6MDkuOTkyWiIsCiAgICAgICAgImJlZm9yZSI6IDEwMCwKICAgICAgICAiYWZ0ZXIiOiA5OQogICAgICB9CiAgICBdCiAgfSwKICAicmVqZWN0aW9uIjogImV4cGVjdChsb2NhdG9yKS50b0hhdmVUZXh0KGV4cGVjdGVkKSBmYWlsZWRcblxuTG9jYXRvcjogZ2V0QnlUZXh0KC9eVG90YWxcXHMqXFwkW1xcZCxdK1xcLlxcZFxcZCQvKS52aXNpYmxlKClcbkV4cGVjdGVkIHBhdHRlcm46IC9eVG90YWxcXHMqXFwkMTAwXFwuMDAkL1xuUmVjZWl2ZWQgc3RyaW5nOiAgXCJUb3RhbCQ5OS4wMFwiXG5UaW1lb3V0OiA3MDAwbXNcblxuQ2FsbCBsb2c6XG4gIC0gRXhwZWN0IFwidG9IYXZlVGV4dFwiIGdldEJ5VGV4dCgvXlRvdGFsXFxzKlxcJFtcXGQsXStcXC5cXGRcXGQkLykudmlzaWJsZSgpIHdpdGggdGltZW91dCA3MDAwbXNcbiAgLSB3YWl0aW5nIGZvciBnZXRCeVRleHQoL15Ub3RhbFxccypcXCRbXFxkLF0rXFwuXFxkXFxkJC8pLnZpc2libGUoKVxuICAgIDE4IMOXIGxvY2F0b3IgcmVzb2x2ZWQgdG8gPGRpdiBjbGFzcz1cImZsZXggaXRlbXMtY2VudGVyIGp1c3RpZnktYmV0d2VlbiB0ZXh0LXVpLWZnLWJhc2UgbWItMiB0eHQtbWVkaXVtIFwiPuKApjwvZGl2PlxuICAgICAgIC0gdW5leHBlY3RlZCB2YWx1ZSBcIlRvdGFsJDk5LjAwXCJcbiIKfQ=="
+                          "body": "ewogICJ0ZXN0IjogIkpvdXJuZXkgMzogY2hlY2tvdXQgd2l0aCB0aGUgbWFudWFsIHRlc3QgcGF5bWVudCA+IHR3aW46IGEgc2VydmVkIHdyb25nIG9yZGVyIHRvdGFsICgkOTkuMDApIG1ha2VzIGV4cGVjdE9yZGVyQ29uZmlybWVkIHJlamVjdCIsCiAgInJlcGVhdEVhY2hJbmRleCI6IDAsCiAgImpvdXJuZXkiOiAiMDMtY2hlY2tvdXQiLAogICJjaGVjayI6ICJleHBlY3RPcmRlckNvbmZpcm1lZChwYWdlLCB7IHRvdGFsOiAnJDEwMC4wMCcgfSkiLAogICJmYXVsdCI6IHsKICAgICJjdXN0b21lcklkIjogImN1c18wMU05QzlOVzlLQk0xNzhGM1lIU1FYSlY5NSIsCiAgICAicGF0aCI6ICJvcmRlci50b3RhbCIsCiAgICAidmFsdWUiOiA5OSwKICAgICJtZXRob2QiOiAiR0VUIiwKICAgICJ1cmxJbmNsdWRlcyI6ICIvc3RvcmUvb3JkZXJzLyIsCiAgICAibm90ZSI6ICJKMyB0d2luIgogIH0sCiAgInNlcnZlZCI6IHsKICAgICJpZCI6ICI2YzhiOTg4NS1jNWQ2LTRlMTQtODU5MS02YzE5YjFmMzNmNTEiLAogICAgInNlcnZlZCI6IHRydWUsCiAgICAic2VydmVkQ291bnQiOiAxLAogICAgImZpcnN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDI4NjEsCiAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgInVybCI6ICIvc3RvcmUvb3JkZXJzL29yZGVyXzAxTTlDQ1c3NkE0MFZQMVQzTUNXTTdHV0ZFIiwKICAgICAgImF0IjogIjIwMjYtMTItMDlUMDM6MTc6MTIuNjMwWiIsCiAgICAgICJiZWZvcmUiOiAxMDAsCiAgICAgICJhZnRlciI6IDk5CiAgICB9LAogICAgImxhc3RTZXJ2ZWQiOiB7CiAgICAgICJyZXF1ZXN0IjogMjg2MSwKICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAidXJsIjogIi9zdG9yZS9vcmRlcnMvb3JkZXJfMDFNOUNDVzc2QTQwVlAxVDNNQ1dNN0dXRkUiLAogICAgICAiYXQiOiAiMjAyNi0xMi0wOVQwMzoxNzoxMi42MzBaIiwKICAgICAgImJlZm9yZSI6IDEwMCwKICAgICAgImFmdGVyIjogOTkKICAgIH0sCiAgICAicmVxdWVzdHMiOiBbCiAgICAgIHsKICAgICAgICAicmVxdWVzdCI6IDI4NjEsCiAgICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAgICJ1cmwiOiAiL3N0b3JlL29yZGVycy9vcmRlcl8wMU05Q0NXNzZBNDBWUDFUM01DV003R1dGRSIsCiAgICAgICAgImF0IjogIjIwMjYtMTItMDlUMDM6MTc6MTIuNjMwWiIsCiAgICAgICAgImJlZm9yZSI6IDEwMCwKICAgICAgICAiYWZ0ZXIiOiA5OQogICAgICB9CiAgICBdCiAgfSwKICAicmVjZWl2ZWQiOiAiVG90YWwkOTkuMDAiLAogICJyZWplY3Rpb24iOiAiZXhwZWN0KGxvY2F0b3IpLnRvSGF2ZVRleHQoZXhwZWN0ZWQpIGZhaWxlZFxuXG5Mb2NhdG9yOiBnZXRCeVRleHQoL15Ub3RhbFxccypcXCRbXFxkLF0rXFwuXFxkXFxkJC8pLnZpc2libGUoKVxuRXhwZWN0ZWQgcGF0dGVybjogL15Ub3RhbFxccypcXCQxMDBcXC4wMCQvXG5SZWNlaXZlZCBzdHJpbmc6ICBcIlRvdGFsJDk5LjAwXCJcblRpbWVvdXQ6IDcwMDBtc1xuXG5DYWxsIGxvZzpcbiAgLSBFeHBlY3QgXCJ0b0hhdmVUZXh0XCIgZ2V0QnlUZXh0KC9eVG90YWxcXHMqXFwkW1xcZCxdK1xcLlxcZFxcZCQvKS52aXNpYmxlKCkgd2l0aCB0aW1lb3V0IDcwMDBtc1xuICAtIHdhaXRpbmcgZm9yIGdldEJ5VGV4dCgvXlRvdGFsXFxzKlxcJFtcXGQsXStcXC5cXGRcXGQkLykudmlzaWJsZSgpXG4gICAgMTggw5cgbG9jYXRvciByZXNvbHZlZCB0byA8ZGl2IGNsYXNzPVwiZmxleCBpdGVtcy1jZW50ZXIganVzdGlmeS1iZXR3ZWVuIHRleHQtdWktZmctYmFzZSBtYi0yIHR4dC1tZWRpdW0gXCI+4oCmPC9kaXY+XG4gICAgICAgLSB1bmV4cGVjdGVkIHZhbHVlIFwiVG90YWwkOTkuMDBcIlxuIgp9"
                         },
                         {
                           "name": "trace",
@@ -806,12 +1044,12 @@
                       "workerIndex": 9,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1311,
+                      "duration": 1223,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-09T02:24:10.674Z",
+                      "startTime": "2026-12-09T03:17:12.963Z",
                       "annotations": [],
                       "attachments": [
                         {
@@ -846,18 +1084,18 @@
                       "workerIndex": 9,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 8420,
+                      "duration": 8212,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-09T02:24:12.072Z",
+                      "startTime": "2026-12-09T03:17:14.261Z",
                       "annotations": [],
                       "attachments": [
                         {
                           "name": "twin-proof.json",
                           "contentType": "application/json",
-                          "body": "ewogICJ0ZXN0IjogIkpvdXJuZXkgNDogZGlzY291bnQgY29kZSBTQVZFMTAgPiB0d2luOiBhIHNlcnZlZCB3cm9uZyB0b3RhbCAoJDk5LjAwKSBtYWtlcyBleHBlY3RPcmRlclRvdGFsIHJlamVjdCIsCiAgInJlcGVhdEVhY2hJbmRleCI6IDAsCiAgImpvdXJuZXkiOiAiMDQtZGlzY291bnQiLAogICJjaGVjayI6ICJleHBlY3RPcmRlclRvdGFsKHBhZ2UsICckOTAuMDAnKSIsCiAgImZhdWx0IjogewogICAgImNhcnRJZCI6ICJjYXJ0XzAxTTlDOVY1Uks3OThWMFlUVkpSOEpNUkRXIiwKICAgICJwYXRoIjogImNhcnQudG90YWwiLAogICAgInZhbHVlIjogOTksCiAgICAibm90ZSI6ICJKNCB0d2luIgogIH0sCiAgInNlcnZlZCI6IHsKICAgICJpZCI6ICI0MDFhMzE3ZC1kMmQ5LTRmOTAtOWU5Yy0xZjJmOWNkMzJhZTgiLAogICAgInNlcnZlZCI6IHRydWUsCiAgICAic2VydmVkQ291bnQiOiAyLAogICAgImZpcnN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDEyNDUsCiAgICAgICJtZXRob2QiOiAiUE9TVCIsCiAgICAgICJ1cmwiOiAiL3N0b3JlL2NhcnRzL2NhcnRfMDFNOUM5VjVSSzc5OFYwWVRWSlI4Sk1SRFciLAogICAgICAiYXQiOiAiMjAyNi0xMi0wOVQwMjoyNDoxMy4yNzBaIiwKICAgICAgImJlZm9yZSI6IDkwLAogICAgICAiYWZ0ZXIiOiA5OQogICAgfSwKICAgICJsYXN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDEyNDcsCiAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgInVybCI6ICIvc3RvcmUvY2FydHMvY2FydF8wMU05QzlWNVJLNzk4VjBZVFZKUjhKTVJEVyIsCiAgICAgICJhdCI6ICIyMDI2LTEyLTA5VDAyOjI0OjEzLjMwNFoiLAogICAgICAiYmVmb3JlIjogOTAsCiAgICAgICJhZnRlciI6IDk5CiAgICB9LAogICAgInJlcXVlc3RzIjogWwogICAgICB7CiAgICAgICAgInJlcXVlc3QiOiAxMjQ1LAogICAgICAgICJtZXRob2QiOiAiUE9TVCIsCiAgICAgICAgInVybCI6ICIvc3RvcmUvY2FydHMvY2FydF8wMU05QzlWNVJLNzk4VjBZVFZKUjhKTVJEVyIsCiAgICAgICAgImF0IjogIjIwMjYtMTItMDlUMDI6MjQ6MTMuMjcwWiIsCiAgICAgICAgImJlZm9yZSI6IDkwLAogICAgICAgICJhZnRlciI6IDk5CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAicmVxdWVzdCI6IDEyNDcsCiAgICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAgICJ1cmwiOiAiL3N0b3JlL2NhcnRzL2NhcnRfMDFNOUM5VjVSSzc5OFYwWVRWSlI4Sk1SRFciLAogICAgICAgICJhdCI6ICIyMDI2LTEyLTA5VDAyOjI0OjEzLjMwNFoiLAogICAgICAgICJiZWZvcmUiOiA5MCwKICAgICAgICAiYWZ0ZXIiOiA5OQogICAgICB9CiAgICBdCiAgfSwKICAicmVqZWN0aW9uIjogImV4cGVjdChsb2NhdG9yKS50b0hhdmVUZXh0KGV4cGVjdGVkKSBmYWlsZWRcblxuTG9jYXRvcjogZ2V0QnlUZXh0KC9eVG90YWxcXHMqXFwkW1xcZCxdK1xcLlxcZFxcZCQvKS52aXNpYmxlKClcbkV4cGVjdGVkIHBhdHRlcm46IC9eVG90YWxcXHMqXFwkOTBcXC4wMCQvXG5SZWNlaXZlZCBzdHJpbmc6ICBcIlRvdGFsJDk5LjAwXCJcblRpbWVvdXQ6IDcwMDBtc1xuXG5DYWxsIGxvZzpcbiAgLSBFeHBlY3QgXCJ0b0hhdmVUZXh0XCIgZ2V0QnlUZXh0KC9eVG90YWxcXHMqXFwkW1xcZCxdK1xcLlxcZFxcZCQvKS52aXNpYmxlKCkgd2l0aCB0aW1lb3V0IDcwMDBtc1xuICAtIHdhaXRpbmcgZm9yIGdldEJ5VGV4dCgvXlRvdGFsXFxzKlxcJFtcXGQsXStcXC5cXGRcXGQkLykudmlzaWJsZSgpXG4gICAgMTggw5cgbG9jYXRvciByZXNvbHZlZCB0byA8ZGl2IGNsYXNzPVwiZmxleCBpdGVtcy1jZW50ZXIganVzdGlmeS1iZXR3ZWVuIHRleHQtdWktZmctYmFzZSBtYi0yIHR4dC1tZWRpdW0gXCI+4oCmPC9kaXY+XG4gICAgICAgLSB1bmV4cGVjdGVkIHZhbHVlIFwiVG90YWwkOTkuMDBcIlxuIgp9"
+                          "body": "ewogICJ0ZXN0IjogIkpvdXJuZXkgNDogZGlzY291bnQgY29kZSBTQVZFMTAgPiB0d2luOiBhIHNlcnZlZCB3cm9uZyB0b3RhbCAoJDk5LjAwKSBtYWtlcyBleHBlY3RPcmRlclRvdGFsIHJlamVjdCIsCiAgInJlcGVhdEVhY2hJbmRleCI6IDAsCiAgImpvdXJuZXkiOiAiMDQtZGlzY291bnQiLAogICJjaGVjayI6ICJleHBlY3RPcmRlclRvdGFsKHBhZ2UsICckOTAuMDAnKSIsCiAgImZhdWx0IjogewogICAgImNhcnRJZCI6ICJjYXJ0XzAxTTlDQ1c5QTc5OU0xMDdDUlRFUFZGWTEzIiwKICAgICJwYXRoIjogImNhcnQudG90YWwiLAogICAgInZhbHVlIjogOTksCiAgICAibm90ZSI6ICJKNCB0d2luIgogIH0sCiAgInNlcnZlZCI6IHsKICAgICJpZCI6ICI3ZjdjYTdmNi0yMzYzLTQ3NzUtOGZiMS0yYjEwYWU0NzBiNDkiLAogICAgInNlcnZlZCI6IHRydWUsCiAgICAic2VydmVkQ291bnQiOiAyLAogICAgImZpcnN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDI4NzIsCiAgICAgICJtZXRob2QiOiAiUE9TVCIsCiAgICAgICJ1cmwiOiAiL3N0b3JlL2NhcnRzL2NhcnRfMDFNOUNDVzlBNzk5TTEwN0NSVEVQVkZZMTMiLAogICAgICAiYXQiOiAiMjAyNi0xMi0wOVQwMzoxNzoxNS4xOTdaIiwKICAgICAgImJlZm9yZSI6IDkwLAogICAgICAiYWZ0ZXIiOiA5OQogICAgfSwKICAgICJsYXN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDI4NzMsCiAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgInVybCI6ICIvc3RvcmUvY2FydHMvY2FydF8wMU05Q0NXOUE3OTlNMTA3Q1JURVBWRlkxMyIsCiAgICAgICJhdCI6ICIyMDI2LTEyLTA5VDAzOjE3OjE1LjIxOVoiLAogICAgICAiYmVmb3JlIjogOTAsCiAgICAgICJhZnRlciI6IDk5CiAgICB9LAogICAgInJlcXVlc3RzIjogWwogICAgICB7CiAgICAgICAgInJlcXVlc3QiOiAyODcyLAogICAgICAgICJtZXRob2QiOiAiUE9TVCIsCiAgICAgICAgInVybCI6ICIvc3RvcmUvY2FydHMvY2FydF8wMU05Q0NXOUE3OTlNMTA3Q1JURVBWRlkxMyIsCiAgICAgICAgImF0IjogIjIwMjYtMTItMDlUMDM6MTc6MTUuMTk3WiIsCiAgICAgICAgImJlZm9yZSI6IDkwLAogICAgICAgICJhZnRlciI6IDk5CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAicmVxdWVzdCI6IDI4NzMsCiAgICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAgICJ1cmwiOiAiL3N0b3JlL2NhcnRzL2NhcnRfMDFNOUNDVzlBNzk5TTEwN0NSVEVQVkZZMTMiLAogICAgICAgICJhdCI6ICIyMDI2LTEyLTA5VDAzOjE3OjE1LjIxOVoiLAogICAgICAgICJiZWZvcmUiOiA5MCwKICAgICAgICAiYWZ0ZXIiOiA5OQogICAgICB9CiAgICBdCiAgfSwKICAicmVjZWl2ZWQiOiAiVG90YWwkOTkuMDAiLAogICJyZWplY3Rpb24iOiAiZXhwZWN0KGxvY2F0b3IpLnRvSGF2ZVRleHQoZXhwZWN0ZWQpIGZhaWxlZFxuXG5Mb2NhdG9yOiBnZXRCeVRleHQoL15Ub3RhbFxccypcXCRbXFxkLF0rXFwuXFxkXFxkJC8pLnZpc2libGUoKVxuRXhwZWN0ZWQgcGF0dGVybjogL15Ub3RhbFxccypcXCQ5MFxcLjAwJC9cblJlY2VpdmVkIHN0cmluZzogIFwiVG90YWwkOTkuMDBcIlxuVGltZW91dDogNzAwMG1zXG5cbkNhbGwgbG9nOlxuICAtIEV4cGVjdCBcInRvSGF2ZVRleHRcIiBnZXRCeVRleHQoL15Ub3RhbFxccypcXCRbXFxkLF0rXFwuXFxkXFxkJC8pLnZpc2libGUoKSB3aXRoIHRpbWVvdXQgNzAwMG1zXG4gIC0gd2FpdGluZyBmb3IgZ2V0QnlUZXh0KC9eVG90YWxcXHMqXFwkW1xcZCxdK1xcLlxcZFxcZCQvKS52aXNpYmxlKClcbiAgICAxOCDDlyBsb2NhdG9yIHJlc29sdmVkIHRvIDxkaXYgY2xhc3M9XCJmbGV4IGl0ZW1zLWNlbnRlciBqdXN0aWZ5LWJldHdlZW4gdGV4dC11aS1mZy1iYXNlIG1iLTIgdHh0LW1lZGl1bSBcIj7igKY8L2Rpdj5cbiAgICAgICAtIHVuZXhwZWN0ZWQgdmFsdWUgXCJUb3RhbCQ5OS4wMFwiXG4iCn0="
                         },
                         {
                           "name": "trace",
@@ -889,7 +1127,7 @@
         {
           "title": "Journey 5: order history shows the placed order",
           "file": "journeys/05-order-history.spec.ts",
-          "line": 17,
+          "line": 18,
           "column": 6,
           "specs": [
             {
@@ -908,12 +1146,12 @@
                       "workerIndex": 10,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 3809,
+                      "duration": 3501,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-09T02:24:12.481Z",
+                      "startTime": "2026-12-09T03:17:15.425Z",
                       "annotations": [],
                       "attachments": [
                         {
@@ -929,11 +1167,11 @@
               ],
               "id": "1bebfd391b98af248799-1ca4e6f4f5c584ee91f2",
               "file": "journeys/05-order-history.spec.ts",
-              "line": 18,
+              "line": 19,
               "column": 3
             },
             {
-              "title": "twin: an order list that drops the new order makes expectOrderInHistory reject",
+              "title": "twin: an order list that drops the new order (control order still listed) makes expectOrderInHistory reject",
               "ok": true,
               "tags": [],
               "tests": [
@@ -948,23 +1186,23 @@
                       "workerIndex": 8,
                       "parallelIndex": 3,
                       "status": "passed",
-                      "duration": 10339,
+                      "duration": 12873,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-09T02:24:14.537Z",
+                      "startTime": "2026-12-09T03:17:17.518Z",
                       "annotations": [],
                       "attachments": [
                         {
                           "name": "twin-proof.json",
                           "contentType": "application/json",
-                          "body": "ewogICJ0ZXN0IjogIkpvdXJuZXkgNTogb3JkZXIgaGlzdG9yeSBzaG93cyB0aGUgcGxhY2VkIG9yZGVyID4gdHdpbjogYW4gb3JkZXIgbGlzdCB0aGF0IGRyb3BzIHRoZSBuZXcgb3JkZXIgbWFrZXMgZXhwZWN0T3JkZXJJbkhpc3RvcnkgcmVqZWN0IiwKICAicmVwZWF0RWFjaEluZGV4IjogMCwKICAiam91cm5leSI6ICIwNS1vcmRlci1oaXN0b3J5IiwKICAiY2hlY2siOiAiZXhwZWN0T3JkZXJJbkhpc3RvcnkocGFnZSwgNDQpIiwKICAiZmF1bHQiOiB7CiAgICAiY3VzdG9tZXJJZCI6ICJjdXNfMDFNOUM5TlhRQUJLU0ZDSFc4MUhCSFpaRDUiLAogICAgInBhdGgiOiAib3JkZXJzIiwKICAgICJyZW1vdmVXaGVyZSI6IHsKICAgICAgImRpc3BsYXlfaWQiOiA0NAogICAgfSwKICAgICJtZXRob2QiOiAiR0VUIiwKICAgICJ1cmxJbmNsdWRlcyI6ICIvc3RvcmUvb3JkZXJzIiwKICAgICJub3RlIjogIko1IHR3aW4iCiAgfSwKICAic2VydmVkIjogewogICAgImlkIjogIjE0ZjMyODQwLThkZjMtNDE2MS05MGY5LWJkYjYwYTA2ZDUzMCIsCiAgICAic2VydmVkIjogdHJ1ZSwKICAgICJzZXJ2ZWRDb3VudCI6IDEsCiAgICAiZmlyc3RTZXJ2ZWQiOiB7CiAgICAgICJyZXF1ZXN0IjogMTI4MiwKICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAidXJsIjogIi9zdG9yZS9vcmRlcnMiLAogICAgICAiYXQiOiAiMjAyNi0xMi0wOVQwMjoyNDoxNy4zNDlaIiwKICAgICAgImJlZm9yZSI6ICIxMCBlbGVtZW50KHMpIiwKICAgICAgImFmdGVyIjogIjkgZWxlbWVudChzKSIKICAgIH0sCiAgICAibGFzdFNlcnZlZCI6IHsKICAgICAgInJlcXVlc3QiOiAxMjgyLAogICAgICAibWV0aG9kIjogIkdFVCIsCiAgICAgICJ1cmwiOiAiL3N0b3JlL29yZGVycyIsCiAgICAgICJhdCI6ICIyMDI2LTEyLTA5VDAyOjI0OjE3LjM0OVoiLAogICAgICAiYmVmb3JlIjogIjEwIGVsZW1lbnQocykiLAogICAgICAiYWZ0ZXIiOiAiOSBlbGVtZW50KHMpIgogICAgfSwKICAgICJyZXF1ZXN0cyI6IFsKICAgICAgewogICAgICAgICJyZXF1ZXN0IjogMTI4MiwKICAgICAgICAibWV0aG9kIjogIkdFVCIsCiAgICAgICAgInVybCI6ICIvc3RvcmUvb3JkZXJzIiwKICAgICAgICAiYXQiOiAiMjAyNi0xMi0wOVQwMjoyNDoxNy4zNDlaIiwKICAgICAgICAiYmVmb3JlIjogIjEwIGVsZW1lbnQocykiLAogICAgICAgICJhZnRlciI6ICI5IGVsZW1lbnQocykiCiAgICAgIH0KICAgIF0KICB9LAogICJyZWplY3Rpb24iOiAib3JkZXIgaGlzdG9yeSBsaXN0cyBvcmRlciAjNDRcblxub3JkZXIgaGlzdG9yeSBsaXN0cyBvcmRlciAjNDRcblxuZXhwZWN0KHJlY2VpdmVkKS50b0NvbnRhaW4oZXhwZWN0ZWQpIC8vIGluZGV4T2ZcblxuRXhwZWN0ZWQgdmFsdWU6IFwiIzQ0XCJcblJlY2VpdmVkIGFycmF5OiBbXCIjMzlcIiwgXCIjMzZcIiwgXCIjMzFcIiwgXCIjMjdcIiwgXCIjMjRcIiwgXCIjMThcIiwgXCIjMTNcIiwgXCIjMTBcIiwgXCIjNVwiXVxuXG5DYWxsIExvZzpcbi0gVGltZW91dCA3MDAwbXMgZXhjZWVkZWQgd2hpbGUgd2FpdGluZyBvbiB0aGUgcHJlZGljYXRlIgp9"
+                          "body": "ewogICJ0ZXN0IjogIkpvdXJuZXkgNTogb3JkZXIgaGlzdG9yeSBzaG93cyB0aGUgcGxhY2VkIG9yZGVyID4gdHdpbjogYW4gb3JkZXIgbGlzdCB0aGF0IGRyb3BzIHRoZSBuZXcgb3JkZXIgKGNvbnRyb2wgb3JkZXIgc3RpbGwgbGlzdGVkKSBtYWtlcyBleHBlY3RPcmRlckluSGlzdG9yeSByZWplY3QiLAogICJyZXBlYXRFYWNoSW5kZXgiOiAwLAogICJqb3VybmV5IjogIjA1LW9yZGVyLWhpc3RvcnkiLAogICJjaGVjayI6ICJleHBlY3RPcmRlckluSGlzdG9yeShwYWdlLCAxNzYpIiwKICAiY29udHJvbE9yZGVyIjogIiMxNzUiLAogICJ0YXJnZXRPcmRlciI6ICIjMTc2IiwKICAiZmF1bHQiOiB7CiAgICAiY3VzdG9tZXJJZCI6ICJjdXNfMDFNOUM5TlhRQUJLU0ZDSFc4MUhCSFpaRDUiLAogICAgInBhdGgiOiAib3JkZXJzIiwKICAgICJyZW1vdmVXaGVyZSI6IHsKICAgICAgImRpc3BsYXlfaWQiOiAxNzYKICAgIH0sCiAgICAibWV0aG9kIjogIkdFVCIsCiAgICAidXJsSW5jbHVkZXMiOiAiL3N0b3JlL29yZGVycyIsCiAgICAibm90ZSI6ICJKNSB0d2luIgogIH0sCiAgInNlcnZlZCI6IHsKICAgICJpZCI6ICIzZTY0NGQ1Yy01ODlkLTRlYTAtYjQyNi0yOWVlYjIzZjgwYmYiLAogICAgInNlcnZlZCI6IHRydWUsCiAgICAic2VydmVkQ291bnQiOiAxLAogICAgImZpcnN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDI5MjksCiAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgInVybCI6ICIvc3RvcmUvb3JkZXJzIiwKICAgICAgImF0IjogIjIwMjYtMTItMDlUMDM6MTc6MjIuNjY2WiIsCiAgICAgICJiZWZvcmUiOiAiMTAgZWxlbWVudChzKSIsCiAgICAgICJhZnRlciI6ICI5IGVsZW1lbnQocykiCiAgICB9LAogICAgImxhc3RTZXJ2ZWQiOiB7CiAgICAgICJyZXF1ZXN0IjogMjkyOSwKICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAidXJsIjogIi9zdG9yZS9vcmRlcnMiLAogICAgICAiYXQiOiAiMjAyNi0xMi0wOVQwMzoxNzoyMi42NjZaIiwKICAgICAgImJlZm9yZSI6ICIxMCBlbGVtZW50KHMpIiwKICAgICAgImFmdGVyIjogIjkgZWxlbWVudChzKSIKICAgIH0sCiAgICAicmVxdWVzdHMiOiBbCiAgICAgIHsKICAgICAgICAicmVxdWVzdCI6IDI5MjksCiAgICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAgICJ1cmwiOiAiL3N0b3JlL29yZGVycyIsCiAgICAgICAgImF0IjogIjIwMjYtMTItMDlUMDM6MTc6MjIuNjY2WiIsCiAgICAgICAgImJlZm9yZSI6ICIxMCBlbGVtZW50KHMpIiwKICAgICAgICAiYWZ0ZXIiOiAiOSBlbGVtZW50KHMpIgogICAgICB9CiAgICBdCiAgfSwKICAicmVjZWl2ZWQiOiBbCiAgICAiIzE3NSIsCiAgICAiIzE3MSIsCiAgICAiIzE3MCIsCiAgICAiIzE2OCIsCiAgICAiIzE2MyIsCiAgICAiIzE1NyIsCiAgICAiIzE1MyIsCiAgICAiIzE1MCIsCiAgICAiIzE0NiIKICBdLAogICJyZWplY3Rpb24iOiAiZXhwZWN0KGxvY2F0b3IpLnRvQ29udGFpblRleHQoZXhwZWN0ZWQpIGZhaWxlZFxuXG5Mb2NhdG9yOiBnZXRCeVRleHQoL14jXFxkKyQvKVxuVGltZW91dDogNzAwMG1zXG4tIEV4cGVjdGVkICAtIDFcbisgUmVjZWl2ZWQgICsgOVxuXG4gIEFycmF5IFtcbi0gICAvXiMxNzYkLyxcbisgICBcIiMxNzVcIixcbisgICBcIiMxNzFcIixcbisgICBcIiMxNzBcIixcbisgICBcIiMxNjhcIixcbisgICBcIiMxNjNcIixcbisgICBcIiMxNTdcIixcbisgICBcIiMxNTNcIixcbisgICBcIiMxNTBcIixcbisgICBcIiMxNDZcIixcbiAgXVxuXG5DYWxsIGxvZzpcbiAgLSBFeHBlY3QgXCJ0b0NvbnRhaW5UZXh0XCIgZ2V0QnlUZXh0KC9eI1xcZCskLykgd2l0aCB0aW1lb3V0IDcwMDBtc1xuICAtIHdhaXRpbmcgZm9yIGdldEJ5VGV4dCgvXiNcXGQrJC8pXG4gICAgMTggw5cgbG9jYXRvciByZXNvbHZlZCB0byA5IGVsZW1lbnRzXG4iCn0="
                         },
                         {
                           "name": "trace",
                           "contentType": "application/zip",
-                          "path": "/work/test-results/artifacts/journeys-05-order-history--9a7af-expectOrderInHistory-reject-journeys/trace.zip"
+                          "path": "/work/test-results/artifacts/journeys-05-order-history--c6e1f-expectOrderInHistory-reject-journeys/trace.zip"
                         }
                       ]
                     }
@@ -972,9 +1210,9 @@
                   "status": "expected"
                 }
               ],
-              "id": "1bebfd391b98af248799-26d2b729bd05659c4193",
+              "id": "1bebfd391b98af248799-c7b2de54d17b3c161ff1",
               "file": "journeys/05-order-history.spec.ts",
-              "line": 25,
+              "line": 26,
               "column": 3
             }
           ]
@@ -984,9 +1222,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-09T02:23:56.374Z",
-    "duration": 28764.287,
-    "expected": 17,
+    "startTime": "2026-12-09T03:16:57.908Z",
+    "duration": 32940.354,
+    "expected": 24,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

@@ -22,7 +22,7 @@ The account page shows **"Hello Ada"** and **"Signed in as: <the email entered>"
 Shared check: `expectSignedIn(page, { firstName, email })`.
 
 ## What the twin proves
-Before sign-up, the twin registers a fault on the fault proxy, scoped to *its own* new email. The fault makes `GET /store/customers/me` return `first_name: "Mallory"`. The twin asserts that the proxy served the altered response and that the **same** `expectSignedIn` check throws an assertion error naming **"Hello Mallory"**. This proves the greeting is read from the customer record the backend returns. A page that merely says "Hello" would fail the check.
+Before sign-up, the twin registers a fault on the fault proxy, scoped to *its own* new email. The fault makes `GET /store/customers/me` return `first_name: "Mallory"`. The twin asserts that the proxy served the altered response and that the **same** `expectSignedIn` check throws an assertion error whose **received value** (`matcherResult.actual`, not the message) is exactly **"Hello Mallory"**. This proves the greeting is read from the customer record the backend returns. A page that merely says "Hello" would fail the check.
 
 ## Out of scope
 - Email verification flows, password rules, duplicate-email errors, social login.

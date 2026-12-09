@@ -29,12 +29,28 @@ test.describe("Journey 2: find the product and add it to the cart", () => {
       // Re-render the page from the (now altered) cart response so the check
       // never races a stale, pre-fault render.
       await page.reload();
-      const rejection = await expectCheckRejects(
+      // The fault was first served while the quantity was 2 (before 200). The
+      // page the check reads is rendered from the latest altered response,
+      // served after the reset to 1 (before 100 -> after 99). Name it.
+      const beforeCheck = await servedReport(id);
+      // The storefront's LineItemPrice shows the struck-through original_total
+      // ($100.00) beside the new line total ($99.00) when total < original_total.
+      const { received, rejection } = await expectCheckRejects(
         () => expectProductInCart(page, { title: PRODUCT.title, lineTotal: PRODUCT.price }),
-        /\$99\.00/
+        /^\$100\.00\$99\.00$/
       );
       const served = await expectFaultServed(id);
-      await recordTwinProof(testInfo, { journey: "02-find-and-add", check: "expectProductInCart(page, { title, lineTotal: '$100.00' })", fault, served, rejection });
+      await recordTwinProof(testInfo, {
+        journey: "02-find-and-add",
+        check: "expectProductInCart(page, { title, lineTotal: '$100.00' })",
+        fault,
+        checkedRenderFrom: beforeCheck.lastServed,
+        checkedRenderNote: "The checked page was rendered from the last altered cart response served before the check (after the quantity reset to 1: line total before 100 -> after 99). firstServed (before 200) is from the quantity-2 step.",
+        received,
+        receivedNote: "Struck-through original_total ($100.00) followed by the served line total ($99.00); upstream LineItemPrice renders both when total < original_total.",
+        served,
+        rejection,
+      });
     } finally {
       await deleteFault(id);
     }

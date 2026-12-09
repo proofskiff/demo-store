@@ -49,9 +49,9 @@ The storefront renders carts, orders and the customer **server-side**, so browse
 1. registers a fault for **its own** cart, customer or order id;
 2. drives the real UI so the storefront fetches through the proxy;
 3. asserts the proxy reports the altered value **was served**;
-4. asserts that the **same** check function the normal test uses throws an **assertion error naming the wrong value** (`expectCheckRejects(() => expectOrderTotal(page, '$90.00'), /\$99\.00/)`).
+4. asserts that the **same** check function the normal test uses throws an **assertion error whose received value is the wrong value** (`expectCheckRejects(() => expectOrderTotal(page, '$90.00'), /^Total\s*\$99\.00$/)`). The helper judges the assertion's structured `matcherResult.actual`, never its message, because the message also contains the expected value and any custom message. A twin can give a RegExp, tested against the received value, or a predicate over a structured value. Journey 5 uses a predicate: its received order list must be non-empty, contain the control order and not contain the target.
 
-A timeout, navigation error, missing element or unserved fault fails the twin. `test.fail()` is not used, and nothing is rewritten in the browser. `e2e/meta/twin-helper.spec.ts` tests these rules.
+A timeout, navigation error, missing element, unserved fault, or an assertion without a received value fails the twin. `test.fail()` is not used, and nothing is rewritten in the browser. `e2e/meta/twin-helper.spec.ts` tests these rules.
 
 ## Honesty notes
 

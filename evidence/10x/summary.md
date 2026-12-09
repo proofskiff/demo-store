@@ -2,11 +2,13 @@
 
 Command: `npx playwright test --repeat-each=10 --retries=0` (4 workers)
 
-Journey tests (normal + twins): **100/100 passed**. All projects: 231/231 passed. Flaky: 0, unexpected: 0. Wall time 218s.
+Journey tests (normal + twins): **100/100 passed**. All projects: 251/251 passed. Flaky: 0, unexpected: 0. Wall time 221s.
 The setup (login) project is a dependency and runs once per invocation, not 10 times.
 
 | Project | Spec | Test | Passed / runs |
 |---|---|---|---|
+| meta | meta/route-announcer.spec.ts | fixed expectOrderConfirmed passes with the announcer present | 10/10 |
+| meta | meta/route-announcer.spec.ts | old substring locator throws a strict-mode violation on the same page | 10/10 |
 | meta | meta/twin-helper.spec.ts | accepts: assertion error whose received value is the wrong value | 10/10 |
 | meta | meta/twin-helper.spec.ts | rejects: the check passes | 10/10 |
 | meta | meta/twin-helper.spec.ts | rejects: received value is not the wrong value | 10/10 |

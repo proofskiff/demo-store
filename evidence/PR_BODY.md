@@ -4,7 +4,7 @@
 
 | Source | Result |
 |---|---|
-| Local run (this evidence) | 24/24 tests passed; 10x screen 100/100 journey runs passed, 0 flaky |
+| Local run (this evidence) | 26/26 tests passed; 10x screen 100/100 journey runs passed, 0 flaky; then 3 further single full-suite runs: 26/26, 26/26, 26/26 (0 flaky) |
 | GitHub CI | _to be filled in by the lead_ |
 | Independent review | _to be filled in by the lead_ |
 
@@ -30,10 +30,10 @@ Card: [`journeys/01-sign-up.md`](../journeys/01-sign-up.md)
 
 **Pass evidence:** ✅ passed (1.4s) · final screenshot: [screenshots/01-signup.png](screenshots/01-signup.png) · no trace kept (would record the typed password)
 
-**Twin evidence:** ✅ passed (7.6s) · proof: [twins/01-signup.json](twins/01-signup.json)
+**Twin evidence:** ✅ passed (7.8s) · proof: [twins/01-signup.json](twins/01-signup.json)
 
-- Fault, scoped to customer email `signup-twin-mxfk4m7n-1irgur@proofskiff.test`: `customer.first_name`: "Ada" → "Mallory"
-- Served: **yes**, 1×. First on proxy request #2815 `GET /store/customers/me` at 2026-12-09T03:17:08.443Z
+- Fault, scoped to customer email `signup-twin-mxfkwujl-t9vrie@proofskiff.test`: `customer.first_name`: "Ada" → "Mallory"
+- Served: **yes**, 1×. First on proxy request #2814 `GET /store/customers/me` at 2026-12-09T03:39:05.734Z
 - Received value (`matcherResult.actual`): `"Hello Mallory"`
 - Same check `expectSignedIn(page, { firstName: 'Ada', email })` rejected with:
 
@@ -63,19 +63,19 @@ Card: [`journeys/02-find-and-add-to-cart.md`](../journeys/02-find-and-add-to-car
 
 **Expected outcome:** The cart table has **one** row for ProofSkiff Field Notebook with quantity **1** and a line total of **$100.00**. Shared check: `expectProductInCart(page, { title, lineTotal: '$100.00' })`.
 
-**Pass evidence:** ✅ passed (2.0s) · final screenshot: [screenshots/02-find-and-add.png](screenshots/02-find-and-add.png) · trace: [traces/02-find-and-add.trace.zip](traces/02-find-and-add.trace.zip)
+**Pass evidence:** ✅ passed (1.4s) · final screenshot: [screenshots/02-find-and-add.png](screenshots/02-find-and-add.png) · trace: [traces/02-find-and-add.trace.zip](traces/02-find-and-add.trace.zip)
 
-**Twin evidence:** ✅ passed (9.8s) · proof: [twins/02-find-and-add.json](twins/02-find-and-add.json)
+**Twin evidence:** ✅ passed (9.7s) · proof: [twins/02-find-and-add.json](twins/02-find-and-add.json)
 
-- Fault, scoped to cart `cart_01M9CCW33H586MPT04EGHRKT4G`: `cart.items.0.total`: 100 → 99
-- Served: **yes**, 2×. First on proxy request #2823 `GET /store/carts/cart_01M9CCW33H586MPT04EGHRKT4G` at 2026-12-09T03:17:09.482Z
-- Checked page rendered from proxy request #2826 `GET /store/carts/cart_01M9CCW33H586MPT04EGHRKT4G` (100 → 99). The checked page was rendered from the last altered cart response served before the check (after the quantity reset to 1: line total before 100 -> after 99). firstServed (before 200) is from the quantity-2 step.
+- Fault, scoped to cart `cart_01M9CE49A8W243HKFCBQ978SJX`: `cart.items.0.total`: 100 → 99
+- Served: **yes**, 2×. First on proxy request #2820 `GET /store/carts/cart_01M9CE49A8W243HKFCBQ978SJX` at 2026-12-09T03:39:06.569Z
+- Checked page rendered from proxy request #2825 `GET /store/carts/cart_01M9CE49A8W243HKFCBQ978SJX` (100 → 99). The checked page was rendered from the last altered cart response served before the check (after the quantity reset to 1: line total before 100 -> after 99). firstServed (before 200) is from the quantity-2 step.
 - Received value (`matcherResult.actual`): `"$100.00$99.00"` (Struck-through original_total ($100.00) followed by the served line total ($99.00); upstream LineItemPrice renders both when total < original_total.)
 - Same check `expectProductInCart(page, { title, lineTotal: '$100.00' })` rejected with:
 
 ```text
 expect(locator).toHaveText(expected) failed
-Locator:  getByRole('row', { name: /ProofSkiff Field Notebook/ }).getByRole('cell').last()
+Locator:  getByRole('row', { name: /^ProofSkiff Field Notebook\b/ }).getByRole('cell').last()
 Expected: "$100.00"
 Received: "$100.00$99.00"
 Timeout:  7000ms
@@ -100,10 +100,10 @@ Card: [`journeys/03-checkout.md`](../journeys/03-checkout.md)
 
 **Pass evidence:** ✅ passed (3.3s) · final screenshot: [screenshots/03-checkout.png](screenshots/03-checkout.png) · trace: [traces/03-checkout.trace.zip](traces/03-checkout.trace.zip)
 
-**Twin evidence:** ✅ passed (10.6s) · proof: [twins/03-checkout.json](twins/03-checkout.json)
+**Twin evidence:** ✅ passed (10.7s) · proof: [twins/03-checkout.json](twins/03-checkout.json)
 
 - Fault, scoped to customer `cus_01M9C9NW9KBM178F3YHSQXJV95`: `order.total`: 100 → 99
-- Served: **yes**, 1×. First on proxy request #2861 `GET /store/orders/order_01M9CCW76A40VP1T3MCWM7GWFE` at 2026-12-09T03:17:12.630Z
+- Served: **yes**, 1×. First on proxy request #2857 `GET /store/orders/order_01M9CE4CZVQSCSYRQAAFYP128F` at 2026-12-09T03:39:09.286Z
 - Received value (`matcherResult.actual`): `"Total$99.00"`
 - Same check `expectOrderConfirmed(page, { total: '$100.00' })` rejected with:
 
@@ -136,8 +136,8 @@ Card: [`journeys/04-discount-code.md`](../journeys/04-discount-code.md)
 
 **Twin evidence:** ✅ passed (8.2s) · proof: [twins/04-discount.json](twins/04-discount.json)
 
-- Fault, scoped to cart `cart_01M9CCW9A799M107CRTEPVFY13`: `cart.total`: 90 → 99
-- Served: **yes**, 2×. First on proxy request #2872 `POST /store/carts/cart_01M9CCW9A799M107CRTEPVFY13` at 2026-12-09T03:17:15.197Z
+- Fault, scoped to cart `cart_01M9CE4FG6EA0S6RSA58H0S1MD`: `cart.total`: 90 → 99
+- Served: **yes**, 2×. First on proxy request #2868 `POST /store/carts/cart_01M9CE4FG6EA0S6RSA58H0S1MD` at 2026-12-09T03:39:12.257Z
 - Received value (`matcherResult.actual`): `"Total$99.00"`
 - Same check `expectOrderTotal(page, '$90.00')` rejected with:
 
@@ -166,15 +166,15 @@ Card: [`journeys/05-order-history.md`](../journeys/05-order-history.md)
 
 **Expected outcome:** The **Orders** page lists **#N**, where N is the order number just placed. Shared check: `expectOrderInHistory(page, N)`.
 
-**Pass evidence:** ✅ passed (3.5s) · final screenshot: [screenshots/05-order-history.png](screenshots/05-order-history.png) · trace: [traces/05-order-history.trace.zip](traces/05-order-history.trace.zip)
+**Pass evidence:** ✅ passed (3.6s) · final screenshot: [screenshots/05-order-history.png](screenshots/05-order-history.png) · trace: [traces/05-order-history.trace.zip](traces/05-order-history.trace.zip)
 
-**Twin evidence:** ✅ passed (12.9s) · proof: [twins/05-order-history.json](twins/05-order-history.json)
+**Twin evidence:** ✅ passed (13.0s) · proof: [twins/05-order-history.json](twins/05-order-history.json)
 
-- Fault, scoped to customer `cus_01M9C9NXQABKSFCHW81HBHZZD5`: removed {"display_id":176} from `orders`
-- Served: **yes**, 1×. First on proxy request #2929 `GET /store/orders` at 2026-12-09T03:17:22.666Z
-- Control order #175 placed just before target order #176; the fault removes only the target.
-- Received value (`matcherResult.actual`): `["#175","#171","#170","#168","#163","#157","#153","#150","#146"]`
-- Same check `expectOrderInHistory(page, 176)` rejected with:
+- Fault, scoped to customer `cus_01M9C9NXQABKSFCHW81HBHZZD5`: removed {"display_id":286} from `orders`
+- Served: **yes**, 1×. First on proxy request #2924 `GET /store/orders` at 2026-12-09T03:39:19.710Z
+- Control order #285 placed just before target order #286; the fault removes only the target.
+- Received value (`matcherResult.actual`): `["#285","#281","#280","#279","#274","#268","#265","#261","#258"]`
+- Same check `expectOrderInHistory(page, 286)` rejected with:
 
 ```text
 expect(locator).toContainText(expected) failed

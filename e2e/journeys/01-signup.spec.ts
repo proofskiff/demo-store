@@ -8,12 +8,12 @@ import type { Page } from "@playwright/test";
 
 async function signUp(page: Page, who: { firstName: string; lastName: string; email: string }) {
   await page.goto(`/${COUNTRY}/account`);
-  await page.getByRole("button", { name: "Join us" }).click();
+  await page.getByRole("button", { name: "Join us", exact: true }).click();
   await field(page, "First name").fill(who.firstName);
   await field(page, "Last name").fill(who.lastName);
   await field(page, "Email").fill(who.email);
   await field(page, "Password").fill(CUSTOMER_PASSWORD);
-  await page.getByRole("button", { name: "Join" }).click();
+  await page.getByRole("button", { name: "Join", exact: true }).click();
 }
 
 // Tracing is off for this file: a trace would record the typed password.

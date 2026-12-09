@@ -2,60 +2,60 @@
   "test": "Journey 5: order history shows the placed order > twin: an order list that drops the new order (control order still listed) makes expectOrderInHistory reject",
   "repeatEachIndex": 0,
   "journey": "05-order-history",
-  "check": "expectOrderInHistory(page, 176)",
-  "controlOrder": "#175",
-  "targetOrder": "#176",
+  "check": "expectOrderInHistory(page, 286)",
+  "controlOrder": "#285",
+  "targetOrder": "#286",
   "fault": {
     "customerId": "cus_01M9C9NXQABKSFCHW81HBHZZD5",
     "path": "orders",
     "removeWhere": {
-      "display_id": 176
+      "display_id": 286
     },
     "method": "GET",
     "urlIncludes": "/store/orders",
     "note": "J5 twin"
   },
   "served": {
-    "id": "3e644d5c-589d-4ea0-b426-29eeb23f80bf",
+    "id": "ead53200-22b2-453f-b3fc-7e0cb746bddb",
     "served": true,
     "servedCount": 1,
     "firstServed": {
-      "request": 2929,
+      "request": 2924,
       "method": "GET",
       "url": "/store/orders",
-      "at": "2026-12-09T03:17:22.666Z",
+      "at": "2026-12-09T03:39:19.710Z",
       "before": "10 element(s)",
       "after": "9 element(s)"
     },
     "lastServed": {
-      "request": 2929,
+      "request": 2924,
       "method": "GET",
       "url": "/store/orders",
-      "at": "2026-12-09T03:17:22.666Z",
+      "at": "2026-12-09T03:39:19.710Z",
       "before": "10 element(s)",
       "after": "9 element(s)"
     },
     "requests": [
       {
-        "request": 2929,
+        "request": 2924,
         "method": "GET",
         "url": "/store/orders",
-        "at": "2026-12-09T03:17:22.666Z",
+        "at": "2026-12-09T03:39:19.710Z",
         "before": "10 element(s)",
         "after": "9 element(s)"
       }
     ]
   },
   "received": [
-    "#175",
-    "#171",
-    "#170",
-    "#168",
-    "#163",
-    "#157",
-    "#153",
-    "#150",
-    "#146"
+    "#285",
+    "#281",
+    "#280",
+    "#279",
+    "#274",
+    "#268",
+    "#265",
+    "#261",
+    "#258"
   ],
-  "rejection": "expect(locator).toContainText(expected) failed\n\nLocator: getByText(/^#\\d+$/)\nTimeout: 7000ms\n- Expected  - 1\n+ Received  + 9\n\n  Array [\n-   /^#176$/,\n+   \"#175\",\n+   \"#171\",\n+   \"#170\",\n+   \"#168\",\n+   \"#163\",\n+   \"#157\",\n+   \"#153\",\n+   \"#150\",\n+   \"#146\",\n  ]\n\nCall log:\n  - Expect \"toContainText\" getByText(/^#\\d+$/) with timeout 7000ms\n  - waiting for getByText(/^#\\d+$/)\n    18 × locator resolved to 9 elements\n"
+  "rejection": "expect(locator).toContainText(expected) failed\n\nLocator: getByText(/^#\\d+$/)\nTimeout: 7000ms\n- Expected  - 1\n+ Received  + 9\n\n  Array [\n-   /^#286$/,\n+   \"#285\",\n+   \"#281\",\n+   \"#280\",\n+   \"#279\",\n+   \"#274\",\n+   \"#268\",\n+   \"#265\",\n+   \"#261\",\n+   \"#258\",\n  ]\n\nCall log:\n  - Expect \"toContainText\" getByText(/^#\\d+$/) with timeout 7000ms\n  - waiting for getByText(/^#\\d+$/)\n    18 × locator resolved to 9 elements\n"
 }

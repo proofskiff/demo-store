@@ -45,7 +45,7 @@ setup("log in one seeded customer per worker", async ({ browser }) => {
     await page.goto(`/${COUNTRY}/account`);
     await field(page, "Email").fill(email);
     await field(page, "Password").fill(CUSTOMER_PASSWORD);
-    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page.getByText(/^Hello\b/).filter({ visible: true })).toHaveText(`Hello ${firstName}`);
 
     const state = await context.storageState();

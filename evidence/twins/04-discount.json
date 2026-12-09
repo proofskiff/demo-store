@@ -4,45 +4,45 @@
   "journey": "04-discount",
   "check": "expectOrderTotal(page, '$90.00')",
   "fault": {
-    "cartId": "cart_01M9CCW9A799M107CRTEPVFY13",
+    "cartId": "cart_01M9CE4FG6EA0S6RSA58H0S1MD",
     "path": "cart.total",
     "value": 99,
     "note": "J4 twin"
   },
   "served": {
-    "id": "7f7ca7f6-2363-4775-8fb1-2b10ae470b49",
+    "id": "a9c247d1-c508-4989-9379-2ad5fd731ca6",
     "served": true,
     "servedCount": 2,
     "firstServed": {
-      "request": 2872,
+      "request": 2868,
       "method": "POST",
-      "url": "/store/carts/cart_01M9CCW9A799M107CRTEPVFY13",
-      "at": "2026-12-09T03:17:15.197Z",
+      "url": "/store/carts/cart_01M9CE4FG6EA0S6RSA58H0S1MD",
+      "at": "2026-12-09T03:39:12.257Z",
       "before": 90,
       "after": 99
     },
     "lastServed": {
-      "request": 2873,
+      "request": 2869,
       "method": "GET",
-      "url": "/store/carts/cart_01M9CCW9A799M107CRTEPVFY13",
-      "at": "2026-12-09T03:17:15.219Z",
+      "url": "/store/carts/cart_01M9CE4FG6EA0S6RSA58H0S1MD",
+      "at": "2026-12-09T03:39:12.277Z",
       "before": 90,
       "after": 99
     },
     "requests": [
       {
-        "request": 2872,
+        "request": 2868,
         "method": "POST",
-        "url": "/store/carts/cart_01M9CCW9A799M107CRTEPVFY13",
-        "at": "2026-12-09T03:17:15.197Z",
+        "url": "/store/carts/cart_01M9CE4FG6EA0S6RSA58H0S1MD",
+        "at": "2026-12-09T03:39:12.257Z",
         "before": 90,
         "after": 99
       },
       {
-        "request": 2873,
+        "request": 2869,
         "method": "GET",
-        "url": "/store/carts/cart_01M9CCW9A799M107CRTEPVFY13",
-        "at": "2026-12-09T03:17:15.219Z",
+        "url": "/store/carts/cart_01M9CE4FG6EA0S6RSA58H0S1MD",
+        "at": "2026-12-09T03:39:12.277Z",
         "before": 90,
         "after": 99
       }

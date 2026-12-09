@@ -21,7 +21,7 @@ test.describe("Journey 2: find the product and add it to the cart", () => {
       // Changing the quantity is a normal cart mutation; it revalidates the
       // storefront's cached cart, so the next render fetches through the proxy.
       await openCart(page);
-      const qty = page.getByRole("row", { name: new RegExp(PRODUCT.title) }).getByRole("combobox");
+      const qty = page.getByRole("row", { name: new RegExp(`^${PRODUCT.title}\\b`) }).getByRole("combobox");
       await qty.selectOption("2");
       await expect.poll(async () => (await servedReport(id)).servedCount, { message: "fault served after qty change" }).toBeGreaterThan(0);
       await qty.selectOption("1");

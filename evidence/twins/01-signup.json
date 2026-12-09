@@ -4,38 +4,38 @@
   "journey": "01-signup",
   "check": "expectSignedIn(page, { firstName: 'Ada', email })",
   "fault": {
-    "customerEmail": "signup-twin-mxfk4m7n-1irgur@proofskiff.test",
+    "customerEmail": "signup-twin-mxfkwujl-t9vrie@proofskiff.test",
     "path": "customer.first_name",
     "value": "Mallory",
     "urlIncludes": "/store/customers/me",
     "note": "J1 twin"
   },
   "served": {
-    "id": "0c919494-1d64-41bf-bcea-96a4da8870ac",
+    "id": "293a8d48-c82e-4fa9-809b-41c43731b23a",
     "served": true,
     "servedCount": 1,
     "firstServed": {
-      "request": 2815,
+      "request": 2814,
       "method": "GET",
       "url": "/store/customers/me",
-      "at": "2026-12-09T03:17:08.443Z",
+      "at": "2026-12-09T03:39:05.734Z",
       "before": "Ada",
       "after": "Mallory"
     },
     "lastServed": {
-      "request": 2815,
+      "request": 2814,
       "method": "GET",
       "url": "/store/customers/me",
-      "at": "2026-12-09T03:17:08.443Z",
+      "at": "2026-12-09T03:39:05.734Z",
       "before": "Ada",
       "after": "Mallory"
     },
     "requests": [
       {
-        "request": 2815,
+        "request": 2814,
         "method": "GET",
         "url": "/store/customers/me",
-        "at": "2026-12-09T03:17:08.443Z",
+        "at": "2026-12-09T03:39:05.734Z",
         "before": "Ada",
         "after": "Mallory"
       }

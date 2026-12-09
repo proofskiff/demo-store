@@ -132,7 +132,7 @@ let md = `# ProofSkiff sample delivery: 5 customer journeys for the Medusa DTC S
 
 | Source | Result |
 |---|---|
-| Local run (this evidence) | ${normalTotals ? `${normalTotals.passed}/${normalTotals.total} tests passed` : "not run"}; 10x screen ${tenxTotals ? `${tenxTotals.journeyPassed}/${tenxTotals.journeyTotal} journey runs passed, ${tenxTotals.stats.flaky} flaky` : "not run"} |
+| Local run (this evidence) | ${normalTotals ? `${normalTotals.passed}/${normalTotals.total} tests passed` : "not run"}; 10x screen ${tenxTotals ? `${tenxTotals.journeyPassed}/${tenxTotals.journeyTotal} journey runs passed, ${tenxTotals.stats.flaky} flaky` : "not run"}${process.env.EXTRA_LOCAL_RUNS ? `; ${process.env.EXTRA_LOCAL_RUNS}` : ""} |
 | GitHub CI | _to be filled in by the lead_ |
 | Independent review | _to be filled in by the lead_ |
 

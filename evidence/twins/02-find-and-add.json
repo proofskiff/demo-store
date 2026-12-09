@@ -4,16 +4,16 @@
   "journey": "02-find-and-add",
   "check": "expectProductInCart(page, { title, lineTotal: '$100.00' })",
   "fault": {
-    "cartId": "cart_01M9CCW33H586MPT04EGHRKT4G",
+    "cartId": "cart_01M9CE49A8W243HKFCBQ978SJX",
     "path": "cart.items.0.total",
     "value": 99,
     "note": "J2 twin"
   },
   "checkedRenderFrom": {
-    "request": 2826,
+    "request": 2825,
     "method": "GET",
-    "url": "/store/carts/cart_01M9CCW33H586MPT04EGHRKT4G",
-    "at": "2026-12-09T03:17:09.877Z",
+    "url": "/store/carts/cart_01M9CE49A8W243HKFCBQ978SJX",
+    "at": "2026-12-09T03:39:06.944Z",
     "before": 100,
     "after": 99
   },
@@ -21,43 +21,43 @@
   "received": "$100.00$99.00",
   "receivedNote": "Struck-through original_total ($100.00) followed by the served line total ($99.00); upstream LineItemPrice renders both when total < original_total.",
   "served": {
-    "id": "ed613373-b404-4690-beb0-9335de5aac59",
+    "id": "763cb41c-14e2-4110-983c-0c0f5c032bac",
     "served": true,
     "servedCount": 2,
     "firstServed": {
-      "request": 2823,
+      "request": 2820,
       "method": "GET",
-      "url": "/store/carts/cart_01M9CCW33H586MPT04EGHRKT4G",
-      "at": "2026-12-09T03:17:09.482Z",
+      "url": "/store/carts/cart_01M9CE49A8W243HKFCBQ978SJX",
+      "at": "2026-12-09T03:39:06.569Z",
       "before": 200,
       "after": 99
     },
     "lastServed": {
-      "request": 2826,
+      "request": 2825,
       "method": "GET",
-      "url": "/store/carts/cart_01M9CCW33H586MPT04EGHRKT4G",
-      "at": "2026-12-09T03:17:09.877Z",
+      "url": "/store/carts/cart_01M9CE49A8W243HKFCBQ978SJX",
+      "at": "2026-12-09T03:39:06.944Z",
       "before": 100,
       "after": 99
     },
     "requests": [
       {
-        "request": 2823,
+        "request": 2820,
         "method": "GET",
-        "url": "/store/carts/cart_01M9CCW33H586MPT04EGHRKT4G",
-        "at": "2026-12-09T03:17:09.482Z",
+        "url": "/store/carts/cart_01M9CE49A8W243HKFCBQ978SJX",
+        "at": "2026-12-09T03:39:06.569Z",
         "before": 200,
         "after": 99
       },
       {
-        "request": 2826,
+        "request": 2825,
         "method": "GET",
-        "url": "/store/carts/cart_01M9CCW33H586MPT04EGHRKT4G",
-        "at": "2026-12-09T03:17:09.877Z",
+        "url": "/store/carts/cart_01M9CE49A8W243HKFCBQ978SJX",
+        "at": "2026-12-09T03:39:06.944Z",
         "before": 100,
         "after": 99
       }
     ]
   },
-  "rejection": "expect(locator).toHaveText(expected) failed\n\nLocator:  getByRole('row', { name: /ProofSkiff Field Notebook/ }).getByRole('cell').last()\nExpected: \"$100.00\"\nReceived: \"$100.00$99.00\"\nTimeout:  7000ms\n\nCall log:\n  - Expect \"toHaveText\" getByRole('row', { name: /ProofSkiff Field Notebook/ }).getByRole('cell').last() with timeout 7000ms\n  - waiting for getByRole('row', { name: /ProofSkiff Field Notebook/ }).getByRole('cell').last()\n    18 × locator resolved to <td class=\"p-4 align-middle [&:has([role=checkbox])]:pr-0 !pr-0\">…</td>\n       - unexpected value \"$100.00$99.00\"\n"
+  "rejection": "expect(locator).toHaveText(expected) failed\n\nLocator:  getByRole('row', { name: /^ProofSkiff Field Notebook\\b/ }).getByRole('cell').last()\nExpected: \"$100.00\"\nReceived: \"$100.00$99.00\"\nTimeout:  7000ms\n\nCall log:\n  - Expect \"toHaveText\" getByRole('row', { name: /^ProofSkiff Field Notebook\\b/ }).getByRole('cell').last() with timeout 7000ms\n  - waiting for getByRole('row', { name: /^ProofSkiff Field Notebook\\b/ }).getByRole('cell').last()\n    18 × locator resolved to <td class=\"p-4 align-middle [&:has([role=checkbox])]:pr-0 !pr-0\">…</td>\n       - unexpected value \"$100.00$99.00\"\n"
 }

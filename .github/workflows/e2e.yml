@@ -1,0 +1,79 @@
+name: e2e
+
+# Stands in for the client's CI. It was committed to main before the delivery PR, so the
+# PR does not change how it is judged. Written by ProofSkiff's builder agent and reviewed
+# by its lead agent (both AI); in a client sprint the client reviews and installs this file.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: medusa
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      # stack.sh skips its local Postgres when DATABASE_URL is set
+      DATABASE_URL: postgres://postgres@127.0.0.1:5432/medusa
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Verify upstream pin and that it is unmodified
+        run: |
+          test "$(git -C store/upstream rev-parse HEAD)" = "e28c34a1707b413d3af5cf808a683a22c750f729"
+          git -C store/upstream diff --quiet HEAD
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.11.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24   # upstream requires >= 22.23.4
+
+      - name: Install upstream (frozen lockfile) and test deps
+        run: |
+          (cd store/upstream && pnpm install --frozen-lockfile)
+          pnpm install --frozen-lockfile
+          npx playwright install --with-deps chromium
+
+      - name: Boot stack
+        run: scripts/stack.sh up
+
+      - name: Suite + 10x screen + evidence
+        run: scripts/evidence.sh
+
+      - name: Upstream still unmodified after the run
+        if: always()
+        run: git -C store/upstream diff --quiet HEAD && git -C store/upstream status --porcelain --untracked-files=no
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence
+          path: evidence/
+          retention-days: 30
+
+      - name: Stack logs on failure
+        if: failure()
+        run: tail -n 80 .run/*.log || true
+
+      - name: Stop stack
+        if: always()
+        run: scripts/stack.sh down

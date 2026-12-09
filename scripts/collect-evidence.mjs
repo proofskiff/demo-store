@@ -133,8 +133,8 @@ let md = `# ProofSkiff sample delivery: 5 customer journeys for the Medusa DTC S
 | Source | Result |
 |---|---|
 | Local run (this evidence) | ${normalTotals ? `${normalTotals.passed}/${normalTotals.total} tests passed` : "not run"}; 10x screen ${tenxTotals ? `${tenxTotals.journeyPassed}/${tenxTotals.journeyTotal} journey runs passed, ${tenxTotals.stats.flaky} flaky` : "not run"}${process.env.EXTRA_LOCAL_RUNS ? `; ${process.env.EXTRA_LOCAL_RUNS}` : ""} |
-| GitHub CI | _to be filled in by the lead_ |
-| Independent review | _to be filled in by the lead_ |
+
+GitHub CI and the independent review run after this commit, so their results aren't in this file. The pull request description links the CI run and the review for each revision.
 
 This pull request adds five Playwright end-to-end tests, one per agreed customer journey. Each journey also has a **twin** test, which proves the check can catch a wrong result: a local fault proxy serves a wrong value for *that test's own* cart, customer or order. The twin then requires the same check to fail with an assertion error whose **received value** (the assertion's structured \`matcherResult.actual\`, not its message) is the wrong value that was served. If the check would pass anyway, fails for any other reason (timeout, navigation error, missing element, fault not served), or does not report a received value, the twin fails.
 
@@ -185,10 +185,6 @@ md += `
 - [ ] Every twin shows its fault was **served** and that the **same** check rejected with the wrong value as its received value (\`evidence/twins/*.json\`).
 - [ ] The 10x screen (\`--repeat-each=10 --retries=0\`) shows no failures or flakes.
 - [ ] The evidence contains no cookies, tokens or passwords, and the "Doesn't cover" notes are acceptable.
-
-## Reviewer summary
-
-TODO: second-model review (pending OpenAI key)
 `;
 
 fs.writeFileSync(path.join(EV, "PR_BODY.md"), md);

@@ -31,6 +31,13 @@ export default defineConfig({
       use: { trace: "off", screenshot: "off", video: "off" },
     },
     {
+      // Admin-portal flow (Job 760). Run on its own: npx playwright test --project=admin
+      name: "admin",
+      testMatch: /admin\/.*\.spec\.ts/,
+      dependencies: ["setup"],
+      use: { trace: "off" },
+    },
+    {
       name: "journeys",
       testMatch: /journeys\/.*\.spec\.ts/,
       dependencies: ["setup"],

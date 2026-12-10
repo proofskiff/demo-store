@@ -31,21 +31,9 @@ jobs:
       CI: "true"
     steps:
       - uses: actions/checkout@v4
+        id: checkout
         with:
           submodules: true
-
-      - name: Declare tested commit (read by ProofSkiff)
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          head_sha="$(git rev-parse HEAD)"
-          if [ -n "$BASE_SHA" ]; then kind=merge; else kind=head; fi
-          {
-            echo "Checkout-SHA: $head_sha"
-            echo "Built-SHA: $head_sha"
-            echo "Checkout-Kind: $kind"
-            echo "Base-SHA: ${BASE_SHA:-none}"
-          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Verify upstream pin and that it is unmodified
         run: |
@@ -70,6 +58,24 @@ jobs:
 
       - name: Suite + 10x screen + evidence
         run: scripts/evidence.sh
+
+      - name: Declare tested commit (read by ProofSkiff)
+        # Runs after the build and the suite, so Built-SHA is read from the tree that was actually built and tested.
+        if: always()
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          CHECKOUT_SHA: ${{ steps.checkout.outputs.commit }}
+        run: |
+          built_sha="$(git rev-parse HEAD)"
+          if [ -n "$BASE_SHA" ]; then kind=merge; else kind=head; fi
+          {
+            echo "ProofSkiff-Declaration-Begin"
+            echo "Checkout-SHA: $CHECKOUT_SHA"
+            echo "Built-SHA: $built_sha"
+            echo "Checkout-Kind: $kind"
+            echo "Base-SHA: ${BASE_SHA:-none}"
+            echo "ProofSkiff-Declaration-End"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upstream still unmodified after the run
         if: always()

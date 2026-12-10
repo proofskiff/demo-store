@@ -34,6 +34,19 @@ jobs:
         with:
           submodules: true
 
+      - name: Declare tested commit (read by ProofSkiff)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          head_sha="$(git rev-parse HEAD)"
+          if [ -n "$BASE_SHA" ]; then kind=merge; else kind=head; fi
+          {
+            echo "Checkout-SHA: $head_sha"
+            echo "Built-SHA: $head_sha"
+            echo "Checkout-Kind: $kind"
+            echo "Base-SHA: ${BASE_SHA:-none}"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Verify upstream pin and that it is unmodified
         run: |
           test "$(git -C store/upstream rev-parse HEAD)" = "e28c34a1707b413d3af5cf808a683a22c750f729"

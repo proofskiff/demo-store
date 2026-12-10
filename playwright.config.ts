@@ -30,13 +30,15 @@ export default defineConfig({
       testMatch: /auth\.setup\.ts/,
       use: { trace: "off", screenshot: "off", video: "off" },
     },
+    ...(process.env.PW_SKIP_ADMIN === "1" ? [] : [
     {
       // Admin-portal flow (Job 760). Run on its own: npx playwright test --project=admin
       name: "admin",
       testMatch: /admin\/.*\.spec\.ts/,
       dependencies: ["setup"],
       use: { trace: "off" },
-    },
+    }
+    ]),
     {
       name: "journeys",
       testMatch: /journeys\/.*\.spec\.ts/,

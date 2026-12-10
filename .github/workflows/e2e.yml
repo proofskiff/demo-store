@@ -56,7 +56,25 @@ jobs:
         run: scripts/stack.sh up
 
       - name: Suite + 10x screen + evidence
+        env:
+          PW_SKIP_ADMIN: "1"
         run: scripts/evidence.sh
+
+      - name: Restart stack outside production mode for the admin flow
+        run: |
+          scripts/stack.sh down
+          BACKEND_NODE_ENV=development scripts/stack.sh up
+
+      - name: Admin order-to-fulfillment flow (6 steps)
+        run: npx playwright test --project=admin --reporter=list
+
+      - name: Upload admin flow screenshots and results.json
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: admin-flow
+          path: test-results/admin-flow/
+          retention-days: 30
 
       - name: Upstream still unmodified after the run
         if: always()

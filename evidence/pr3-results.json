@@ -1,0 +1,1606 @@
+{
+  "config": {
+    "argv": [
+      "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+      "/home/runner/work/demo-store/demo-store/node_modules/@playwright/test/cli.js",
+      "test"
+    ],
+    "configFile": "/home/runner/work/demo-store/demo-store/playwright.config.ts",
+    "rootDir": "/home/runner/work/demo-store/demo-store/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/proofskiff/demo-store/commit/b316fe64777fae17800576d714cbf5d13ef72502",
+        "commitHash": "b316fe64777fae17800576d714cbf5d13ef72502",
+        "prHref": "https://github.com/proofskiff/demo-store/pull/3",
+        "prTitle": "Synthetic full checkout journey (cart → test payment → saved order)",
+        "prBaseHash": "4c075f838344207aef91e3f5b5115a3f9eda74ce",
+        "buildHref": "https://github.com/proofskiff/demo-store/actions/runs/48602207116"
+      },
+      "gitCommit": {
+        "shortHash": "b316fe6",
+        "hash": "b316fe64777fae17800576d714cbf5d13ef72502",
+        "subject": "Merge 5c03aff3f1690993190f668b5472dddc3255b4f3 into 4c075f838344207aef91e3f5b5115a3f9eda74ce",
+        "body": "Merge 5c03aff3f1690993190f668b5472dddc3255b4f3 into 4c075f838344207aef91e3f5b5115a3f9eda74ce\n",
+        "author": {
+          "name": "proofskiff-ops",
+          "email": "ops@proofskiff.com",
+          "time": 1796923076000
+        },
+        "committer": {
+          "name": "GitHub",
+          "email": "noreply@github.com",
+          "time": 1796923076000
+        },
+        "branch": "HEAD"
+      },
+      "gitDiff": "diff --git a/.github/workflows/e2e.yml b/.github/workflows/e2e.yml\nindex 04e84df..2b4f0de 100644\n--- a/.github/workflows/e2e.yml\n+++ b/.github/workflows/e2e.yml\n@@ -70,6 +70,14 @@ jobs:\n           path: evidence/\r\n           retention-days: 30\r\n \r\n+      - name: Upload exact results.json (the file the run wrote, unsanitised copy not used)\r\n+        if: always()\r\n+        uses: actions/upload-artifact@v4\r\n+        with:\r\n+          name: results-json\r\n+          path: test-results/results.json\r\n+          retention-days: 30\r\n+\r\n       - name: Stack logs on failure\r\n         if: failure()\r\n         run: tail -n 80 .run/*.log || true\r\ndiff --git a/e2e/journeys/06-checkout-step-criteria.spec.ts b/e2e/journeys/06-checkout-step-criteria.spec.ts\nnew file mode 100644\nindex 0000000..3ee3a4c\n--- /dev/null\n+++ b/e2e/journeys/06-checkout-step-criteria.spec.ts\n@@ -0,0 +1,133 @@\n+/**\n+ * Job 645: one continuous synthetic journey, cart -> test-payment confirmation -> saved order,\n+ * with a criterion checked at every step (AC1-AC8) and one exception path (AC9 + twin).\n+ * Uses only the harness's shared helpers and the manual (no-money) payment provider.\n+ * Per-step timings are attached to the test as step-timings.json.\n+ */\n+import { customerTest as test, expect } from \"../support/fixtures\";\n+import { COUNTRY, PRODUCT } from \"../support/env\";\n+import { expectOrderConfirmed, expectOrderInHistory, expectOrderTotal, expectProductInCart } from \"../support/checks\";\n+import { field, findAndAddProduct, openCart } from \"../support/flows\";\n+import { deleteFault, expectFaultServed, registerFault, type FaultSpec } from \"../support/faults\";\n+import { expectCheckRejects, recordTwinProof } from \"../support/twin\";\n+\n+type Timing = { ac: string; step: string; ms: number };\n+\n+async function timed<T>(timings: Timing[], ac: string, step: string, fn: () => Promise<T>): Promise<T> {\n+  const t0 = Date.now();\n+  try {\n+    return await fn();\n+  } finally {\n+    timings.push({ ac, step, ms: Date.now() - t0 });\n+  }\n+}\n+\n+async function fillAddress(page: import(\"@playwright/test\").Page, c: { firstName: string; lastName: string; email: string }) {\n+  await field(page, \"First name\").fill(c.firstName);\n+  await field(page, \"Last name\").fill(c.lastName);\n+  await field(page, \"Address\").first().fill(\"1 Demo Street\");\n+  await field(page, \"Postal code\").fill(\"78701\");\n+  await field(page, \"City\").fill(\"Austin\");\n+  await field(page, \"State / Province\").fill(\"TX\");\n+  const email = field(page, \"Email\");\n+  if (await email.isEditable()) await email.fill(c.email);\n+}\n+\n+test.describe(\"Job 645: checkout journey with per-step criteria\", () => {\n+  test(\"AC1-AC8: cart to test-payment confirmation to saved order, with AC9 empty-address exception\", async ({ page, customer }, testInfo) => {\n+    const timings: Timing[] = [];\n+    const t0 = Date.now();\n+\n+    await timed(timings, \"AC1\", \"find product and add to cart\", async () => {\n+      await findAndAddProduct(page);\n+      await openCart(page);\n+    });\n+    // AC1: cart has exactly one line, qty 1, $100.00; summary total $100.00.\n+    await expectProductInCart(page, { title: PRODUCT.title, lineTotal: PRODUCT.price });\n+    await expectOrderTotal(page, PRODUCT.price);\n+\n+    await timed(timings, \"AC2\", \"go to checkout\", async () => {\n+      await page.getByRole(\"link\", { name: \"Go to checkout\", exact: true }).click();\n+      await expect(page.getByRole(\"heading\", { name: \"Shipping Address\", exact: true, level: 2 })).toBeVisible();\n+    });\n+    // AC2: checkout opens on the address step, with the same $100.00 total and no later step yet usable.\n+    await expectOrderTotal(page, PRODUCT.price);\n+    await expect(page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true })).toBeVisible();\n+\n+    // AC9 (exception path): with required fields empty, the address step does not advance.\n+    await timed(timings, \"AC9\", \"empty address is refused\", async () => {\n+      await page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true }).click();\n+      await expect(page.getByRole(\"radio\", { name: /^Free Shipping\\b/ })).toHaveCount(0);\n+      await expect(page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true })).toBeVisible();\n+    });\n+\n+    await timed(timings, \"AC3\", \"valid address to delivery\", async () => {\n+      await fillAddress(page, customer);\n+      await page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true }).click();\n+      await expect(page.getByRole(\"radio\", { name: /^Free Shipping\\b/ })).toBeVisible();\n+    });\n+    // AC3: the entered address is kept (shown in the collapsed address summary).\n+    await expect(page.getByText(\"1 Demo Street\", { exact: false }).first()).toBeVisible();\n+    await expect(page.getByText(/Austin/).first()).toBeVisible();\n+\n+    await timed(timings, \"AC4\", \"choose free shipping\", async () => {\n+      await page.getByRole(\"radio\", { name: /^Free Shipping\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to payment\", exact: true }).click();\n+      await expect(page.getByRole(\"radio\", { name: /^Manual Payment\\b/ })).toBeVisible();\n+    });\n+    // AC4: shipping is free and the total is still $100.00.\n+    await expect(page.getByText(/^Shipping\\s*\\$0\\.00$|^Shipping\\s*Free$/i).filter({ visible: true })).toBeVisible();\n+    await expectOrderTotal(page, PRODUCT.price);\n+\n+    await timed(timings, \"AC5\", \"choose manual test payment\", async () => {\n+      await page.getByRole(\"radio\", { name: /^Manual Payment\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to review\", exact: true }).click();\n+      await expect(page.getByRole(\"button\", { name: \"Place order\", exact: true })).toBeVisible();\n+    });\n+    // AC5: review step shows the order total unchanged before placing.\n+    await expectOrderTotal(page, PRODUCT.price);\n+\n+    await timed(timings, \"AC6\", \"place order\", async () => {\n+      await page.getByRole(\"button\", { name: \"Place order\", exact: true }).click();\n+      await page.waitForURL(/\\/order\\/[^/]+\\/confirmed/, { timeout: 30_000 });\n+    });\n+    // AC6 + AC7: confirmation message, order number, $100.00 total.\n+    const orderNumber = await expectOrderConfirmed(page, { total: PRODUCT.price });\n+    expect(orderNumber).toBeGreaterThan(0);\n+\n+    await timed(timings, \"AC8\", \"order saved in account history\", async () => {\n+      await page.goto(`/${COUNTRY}/account/orders`);\n+      await expectOrderInHistory(page, orderNumber);\n+    });\n+    await page.screenshot({ path: testInfo.outputPath(\"final-state.png\"), fullPage: true });\n+\n+    await testInfo.attach(\"step-timings.json\", {\n+      contentType: \"application/json\",\n+      body: JSON.stringify({ orderNumber, total_ms: Date.now() - t0, steps: timings }, null, 2),\n+    });\n+  });\n+\n+  test(\"twin (exception): a served wrong order total ($99.00) makes the confirmation check reject (AC7)\", async ({ page, customer }, testInfo) => {\n+    await findAndAddProduct(page);\n+    await openCart(page);\n+    const fault: FaultSpec = { customerId: customer.id, path: \"order.total\", value: 99, method: \"GET\", urlIncludes: \"/store/orders/\", note: \"J645 twin\" };\n+    const id = await registerFault(fault);\n+    try {\n+      await page.getByRole(\"link\", { name: \"Go to checkout\", exact: true }).click();\n+      await expect(page.getByRole(\"heading\", { name: \"Shipping Address\", exact: true, level: 2 })).toBeVisible();\n+      await fillAddress(page, customer);\n+      await page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true }).click();\n+      await page.getByRole(\"radio\", { name: /^Free Shipping\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to payment\", exact: true }).click();\n+      await page.getByRole(\"radio\", { name: /^Manual Payment\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to review\", exact: true }).click();\n+      await page.getByRole(\"button\", { name: \"Place order\", exact: true }).click();\n+      await page.waitForURL(/\\/order\\/[^/]+\\/confirmed/, { timeout: 30_000 });\n+      const { received, rejection } = await expectCheckRejects(() => expectOrderConfirmed(page, { total: PRODUCT.price }), /^Total\\s*\\$99\\.00$/);\n+      const served = await expectFaultServed(id);\n+      await recordTwinProof(testInfo, { journey: \"06-checkout-step-criteria\", check: \"expectOrderConfirmed(page, { total: '$100.00' })\", fault, served, received, rejection });\n+    } finally {\n+      await deleteFault(id);\n+    }\n+  });\n+});",
+      "actualWorkers": 4
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/runner/work/demo-store/demo-store/test-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/proofskiff/demo-store/commit/b316fe64777fae17800576d714cbf5d13ef72502",
+            "commitHash": "b316fe64777fae17800576d714cbf5d13ef72502",
+            "prHref": "https://github.com/proofskiff/demo-store/pull/3",
+            "prTitle": "Synthetic full checkout journey (cart → test payment → saved order)",
+            "prBaseHash": "4c075f838344207aef91e3f5b5115a3f9eda74ce",
+            "buildHref": "https://github.com/proofskiff/demo-store/actions/runs/48602207116"
+          },
+          "gitCommit": {
+            "shortHash": "b316fe6",
+            "hash": "b316fe64777fae17800576d714cbf5d13ef72502",
+            "subject": "Merge 5c03aff3f1690993190f668b5472dddc3255b4f3 into 4c075f838344207aef91e3f5b5115a3f9eda74ce",
+            "body": "Merge 5c03aff3f1690993190f668b5472dddc3255b4f3 into 4c075f838344207aef91e3f5b5115a3f9eda74ce\n",
+            "author": {
+              "name": "proofskiff-ops",
+              "email": "ops@proofskiff.com",
+              "time": 1796923076000
+            },
+            "committer": {
+              "name": "GitHub",
+              "email": "noreply@github.com",
+              "time": 1796923076000
+            },
+            "branch": "HEAD"
+          },
+          "gitDiff": "diff --git a/.github/workflows/e2e.yml b/.github/workflows/e2e.yml\nindex 04e84df..2b4f0de 100644\n--- a/.github/workflows/e2e.yml\n+++ b/.github/workflows/e2e.yml\n@@ -70,6 +70,14 @@ jobs:\n           path: evidence/\r\n           retention-days: 30\r\n \r\n+      - name: Upload exact results.json (the file the run wrote, unsanitised copy not used)\r\n+        if: always()\r\n+        uses: actions/upload-artifact@v4\r\n+        with:\r\n+          name: results-json\r\n+          path: test-results/results.json\r\n+          retention-days: 30\r\n+\r\n       - name: Stack logs on failure\r\n         if: failure()\r\n         run: tail -n 80 .run/*.log || true\r\ndiff --git a/e2e/journeys/06-checkout-step-criteria.spec.ts b/e2e/journeys/06-checkout-step-criteria.spec.ts\nnew file mode 100644\nindex 0000000..3ee3a4c\n--- /dev/null\n+++ b/e2e/journeys/06-checkout-step-criteria.spec.ts\n@@ -0,0 +1,133 @@\n+/**\n+ * Job 645: one continuous synthetic journey, cart -> test-payment confirmation -> saved order,\n+ * with a criterion checked at every step (AC1-AC8) and one exception path (AC9 + twin).\n+ * Uses only the harness's shared helpers and the manual (no-money) payment provider.\n+ * Per-step timings are attached to the test as step-timings.json.\n+ */\n+import { customerTest as test, expect } from \"../support/fixtures\";\n+import { COUNTRY, PRODUCT } from \"../support/env\";\n+import { expectOrderConfirmed, expectOrderInHistory, expectOrderTotal, expectProductInCart } from \"../support/checks\";\n+import { field, findAndAddProduct, openCart } from \"../support/flows\";\n+import { deleteFault, expectFaultServed, registerFault, type FaultSpec } from \"../support/faults\";\n+import { expectCheckRejects, recordTwinProof } from \"../support/twin\";\n+\n+type Timing = { ac: string; step: string; ms: number };\n+\n+async function timed<T>(timings: Timing[], ac: string, step: string, fn: () => Promise<T>): Promise<T> {\n+  const t0 = Date.now();\n+  try {\n+    return await fn();\n+  } finally {\n+    timings.push({ ac, step, ms: Date.now() - t0 });\n+  }\n+}\n+\n+async function fillAddress(page: import(\"@playwright/test\").Page, c: { firstName: string; lastName: string; email: string }) {\n+  await field(page, \"First name\").fill(c.firstName);\n+  await field(page, \"Last name\").fill(c.lastName);\n+  await field(page, \"Address\").first().fill(\"1 Demo Street\");\n+  await field(page, \"Postal code\").fill(\"78701\");\n+  await field(page, \"City\").fill(\"Austin\");\n+  await field(page, \"State / Province\").fill(\"TX\");\n+  const email = field(page, \"Email\");\n+  if (await email.isEditable()) await email.fill(c.email);\n+}\n+\n+test.describe(\"Job 645: checkout journey with per-step criteria\", () => {\n+  test(\"AC1-AC8: cart to test-payment confirmation to saved order, with AC9 empty-address exception\", async ({ page, customer }, testInfo) => {\n+    const timings: Timing[] = [];\n+    const t0 = Date.now();\n+\n+    await timed(timings, \"AC1\", \"find product and add to cart\", async () => {\n+      await findAndAddProduct(page);\n+      await openCart(page);\n+    });\n+    // AC1: cart has exactly one line, qty 1, $100.00; summary total $100.00.\n+    await expectProductInCart(page, { title: PRODUCT.title, lineTotal: PRODUCT.price });\n+    await expectOrderTotal(page, PRODUCT.price);\n+\n+    await timed(timings, \"AC2\", \"go to checkout\", async () => {\n+      await page.getByRole(\"link\", { name: \"Go to checkout\", exact: true }).click();\n+      await expect(page.getByRole(\"heading\", { name: \"Shipping Address\", exact: true, level: 2 })).toBeVisible();\n+    });\n+    // AC2: checkout opens on the address step, with the same $100.00 total and no later step yet usable.\n+    await expectOrderTotal(page, PRODUCT.price);\n+    await expect(page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true })).toBeVisible();\n+\n+    // AC9 (exception path): with required fields empty, the address step does not advance.\n+    await timed(timings, \"AC9\", \"empty address is refused\", async () => {\n+      await page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true }).click();\n+      await expect(page.getByRole(\"radio\", { name: /^Free Shipping\\b/ })).toHaveCount(0);\n+      await expect(page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true })).toBeVisible();\n+    });\n+\n+    await timed(timings, \"AC3\", \"valid address to delivery\", async () => {\n+      await fillAddress(page, customer);\n+      await page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true }).click();\n+      await expect(page.getByRole(\"radio\", { name: /^Free Shipping\\b/ })).toBeVisible();\n+    });\n+    // AC3: the entered address is kept (shown in the collapsed address summary).\n+    await expect(page.getByText(\"1 Demo Street\", { exact: false }).first()).toBeVisible();\n+    await expect(page.getByText(/Austin/).first()).toBeVisible();\n+\n+    await timed(timings, \"AC4\", \"choose free shipping\", async () => {\n+      await page.getByRole(\"radio\", { name: /^Free Shipping\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to payment\", exact: true }).click();\n+      await expect(page.getByRole(\"radio\", { name: /^Manual Payment\\b/ })).toBeVisible();\n+    });\n+    // AC4: shipping is free and the total is still $100.00.\n+    await expect(page.getByText(/^Shipping\\s*\\$0\\.00$|^Shipping\\s*Free$/i).filter({ visible: true })).toBeVisible();\n+    await expectOrderTotal(page, PRODUCT.price);\n+\n+    await timed(timings, \"AC5\", \"choose manual test payment\", async () => {\n+      await page.getByRole(\"radio\", { name: /^Manual Payment\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to review\", exact: true }).click();\n+      await expect(page.getByRole(\"button\", { name: \"Place order\", exact: true })).toBeVisible();\n+    });\n+    // AC5: review step shows the order total unchanged before placing.\n+    await expectOrderTotal(page, PRODUCT.price);\n+\n+    await timed(timings, \"AC6\", \"place order\", async () => {\n+      await page.getByRole(\"button\", { name: \"Place order\", exact: true }).click();\n+      await page.waitForURL(/\\/order\\/[^/]+\\/confirmed/, { timeout: 30_000 });\n+    });\n+    // AC6 + AC7: confirmation message, order number, $100.00 total.\n+    const orderNumber = await expectOrderConfirmed(page, { total: PRODUCT.price });\n+    expect(orderNumber).toBeGreaterThan(0);\n+\n+    await timed(timings, \"AC8\", \"order saved in account history\", async () => {\n+      await page.goto(`/${COUNTRY}/account/orders`);\n+      await expectOrderInHistory(page, orderNumber);\n+    });\n+    await page.screenshot({ path: testInfo.outputPath(\"final-state.png\"), fullPage: true });\n+\n+    await testInfo.attach(\"step-timings.json\", {\n+      contentType: \"application/json\",\n+      body: JSON.stringify({ orderNumber, total_ms: Date.now() - t0, steps: timings }, null, 2),\n+    });\n+  });\n+\n+  test(\"twin (exception): a served wrong order total ($99.00) makes the confirmation check reject (AC7)\", async ({ page, customer }, testInfo) => {\n+    await findAndAddProduct(page);\n+    await openCart(page);\n+    const fault: FaultSpec = { customerId: customer.id, path: \"order.total\", value: 99, method: \"GET\", urlIncludes: \"/store/orders/\", note: \"J645 twin\" };\n+    const id = await registerFault(fault);\n+    try {\n+      await page.getByRole(\"link\", { name: \"Go to checkout\", exact: true }).click();\n+      await expect(page.getByRole(\"heading\", { name: \"Shipping Address\", exact: true, level: 2 })).toBeVisible();\n+      await fillAddress(page, customer);\n+      await page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true }).click();\n+      await page.getByRole(\"radio\", { name: /^Free Shipping\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to payment\", exact: true }).click();\n+      await page.getByRole(\"radio\", { name: /^Manual Payment\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to review\", exact: true }).click();\n+      await page.getByRole(\"button\", { name: \"Place order\", exact: true }).click();\n+      await page.waitForURL(/\\/order\\/[^/]+\\/confirmed/, { timeout: 30_000 });\n+      const { received, rejection } = await expectCheckRejects(() => expectOrderConfirmed(page, { total: PRODUCT.price }), /^Total\\s*\\$99\\.00$/);\n+      const served = await expectFaultServed(id);\n+      await recordTwinProof(testInfo, { journey: \"06-checkout-step-criteria\", check: \"expectOrderConfirmed(page, { total: '$100.00' })\", fault, served, received, rejection });\n+    } finally {\n+      await deleteFault(id);\n+    }\n+  });\n+});",
+          "actualWorkers": 4
+        },
+        "id": "meta",
+        "name": "meta",
+        "testDir": "/home/runner/work/demo-store/demo-store/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/meta\\/.*\\.spec\\.ts/"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/home/runner/work/demo-store/demo-store/test-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/proofskiff/demo-store/commit/b316fe64777fae17800576d714cbf5d13ef72502",
+            "commitHash": "b316fe64777fae17800576d714cbf5d13ef72502",
+            "prHref": "https://github.com/proofskiff/demo-store/pull/3",
+            "prTitle": "Synthetic full checkout journey (cart → test payment → saved order)",
+            "prBaseHash": "4c075f838344207aef91e3f5b5115a3f9eda74ce",
+            "buildHref": "https://github.com/proofskiff/demo-store/actions/runs/48602207116"
+          },
+          "gitCommit": {
+            "shortHash": "b316fe6",
+            "hash": "b316fe64777fae17800576d714cbf5d13ef72502",
+            "subject": "Merge 5c03aff3f1690993190f668b5472dddc3255b4f3 into 4c075f838344207aef91e3f5b5115a3f9eda74ce",
+            "body": "Merge 5c03aff3f1690993190f668b5472dddc3255b4f3 into 4c075f838344207aef91e3f5b5115a3f9eda74ce\n",
+            "author": {
+              "name": "proofskiff-ops",
+              "email": "ops@proofskiff.com",
+              "time": 1796923076000
+            },
+            "committer": {
+              "name": "GitHub",
+              "email": "noreply@github.com",
+              "time": 1796923076000
+            },
+            "branch": "HEAD"
+          },
+          "gitDiff": "diff --git a/.github/workflows/e2e.yml b/.github/workflows/e2e.yml\nindex 04e84df..2b4f0de 100644\n--- a/.github/workflows/e2e.yml\n+++ b/.github/workflows/e2e.yml\n@@ -70,6 +70,14 @@ jobs:\n           path: evidence/\r\n           retention-days: 30\r\n \r\n+      - name: Upload exact results.json (the file the run wrote, unsanitised copy not used)\r\n+        if: always()\r\n+        uses: actions/upload-artifact@v4\r\n+        with:\r\n+          name: results-json\r\n+          path: test-results/results.json\r\n+          retention-days: 30\r\n+\r\n       - name: Stack logs on failure\r\n         if: failure()\r\n         run: tail -n 80 .run/*.log || true\r\ndiff --git a/e2e/journeys/06-checkout-step-criteria.spec.ts b/e2e/journeys/06-checkout-step-criteria.spec.ts\nnew file mode 100644\nindex 0000000..3ee3a4c\n--- /dev/null\n+++ b/e2e/journeys/06-checkout-step-criteria.spec.ts\n@@ -0,0 +1,133 @@\n+/**\n+ * Job 645: one continuous synthetic journey, cart -> test-payment confirmation -> saved order,\n+ * with a criterion checked at every step (AC1-AC8) and one exception path (AC9 + twin).\n+ * Uses only the harness's shared helpers and the manual (no-money) payment provider.\n+ * Per-step timings are attached to the test as step-timings.json.\n+ */\n+import { customerTest as test, expect } from \"../support/fixtures\";\n+import { COUNTRY, PRODUCT } from \"../support/env\";\n+import { expectOrderConfirmed, expectOrderInHistory, expectOrderTotal, expectProductInCart } from \"../support/checks\";\n+import { field, findAndAddProduct, openCart } from \"../support/flows\";\n+import { deleteFault, expectFaultServed, registerFault, type FaultSpec } from \"../support/faults\";\n+import { expectCheckRejects, recordTwinProof } from \"../support/twin\";\n+\n+type Timing = { ac: string; step: string; ms: number };\n+\n+async function timed<T>(timings: Timing[], ac: string, step: string, fn: () => Promise<T>): Promise<T> {\n+  const t0 = Date.now();\n+  try {\n+    return await fn();\n+  } finally {\n+    timings.push({ ac, step, ms: Date.now() - t0 });\n+  }\n+}\n+\n+async function fillAddress(page: import(\"@playwright/test\").Page, c: { firstName: string; lastName: string; email: string }) {\n+  await field(page, \"First name\").fill(c.firstName);\n+  await field(page, \"Last name\").fill(c.lastName);\n+  await field(page, \"Address\").first().fill(\"1 Demo Street\");\n+  await field(page, \"Postal code\").fill(\"78701\");\n+  await field(page, \"City\").fill(\"Austin\");\n+  await field(page, \"State / Province\").fill(\"TX\");\n+  const email = field(page, \"Email\");\n+  if (await email.isEditable()) await email.fill(c.email);\n+}\n+\n+test.describe(\"Job 645: checkout journey with per-step criteria\", () => {\n+  test(\"AC1-AC8: cart to test-payment confirmation to saved order, with AC9 empty-address exception\", async ({ page, customer }, testInfo) => {\n+    const timings: Timing[] = [];\n+    const t0 = Date.now();\n+\n+    await timed(timings, \"AC1\", \"find product and add to cart\", async () => {\n+      await findAndAddProduct(page);\n+      await openCart(page);\n+    });\n+    // AC1: cart has exactly one line, qty 1, $100.00; summary total $100.00.\n+    await expectProductInCart(page, { title: PRODUCT.title, lineTotal: PRODUCT.price });\n+    await expectOrderTotal(page, PRODUCT.price);\n+\n+    await timed(timings, \"AC2\", \"go to checkout\", async () => {\n+      await page.getByRole(\"link\", { name: \"Go to checkout\", exact: true }).click();\n+      await expect(page.getByRole(\"heading\", { name: \"Shipping Address\", exact: true, level: 2 })).toBeVisible();\n+    });\n+    // AC2: checkout opens on the address step, with the same $100.00 total and no later step yet usable.\n+    await expectOrderTotal(page, PRODUCT.price);\n+    await expect(page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true })).toBeVisible();\n+\n+    // AC9 (exception path): with required fields empty, the address step does not advance.\n+    await timed(timings, \"AC9\", \"empty address is refused\", async () => {\n+      await page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true }).click();\n+      await expect(page.getByRole(\"radio\", { name: /^Free Shipping\\b/ })).toHaveCount(0);\n+      await expect(page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true })).toBeVisible();\n+    });\n+\n+    await timed(timings, \"AC3\", \"valid address to delivery\", async () => {\n+      await fillAddress(page, customer);\n+      await page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true }).click();\n+      await expect(page.getByRole(\"radio\", { name: /^Free Shipping\\b/ })).toBeVisible();\n+    });\n+    // AC3: the entered address is kept (shown in the collapsed address summary).\n+    await expect(page.getByText(\"1 Demo Street\", { exact: false }).first()).toBeVisible();\n+    await expect(page.getByText(/Austin/).first()).toBeVisible();\n+\n+    await timed(timings, \"AC4\", \"choose free shipping\", async () => {\n+      await page.getByRole(\"radio\", { name: /^Free Shipping\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to payment\", exact: true }).click();\n+      await expect(page.getByRole(\"radio\", { name: /^Manual Payment\\b/ })).toBeVisible();\n+    });\n+    // AC4: shipping is free and the total is still $100.00.\n+    await expect(page.getByText(/^Shipping\\s*\\$0\\.00$|^Shipping\\s*Free$/i).filter({ visible: true })).toBeVisible();\n+    await expectOrderTotal(page, PRODUCT.price);\n+\n+    await timed(timings, \"AC5\", \"choose manual test payment\", async () => {\n+      await page.getByRole(\"radio\", { name: /^Manual Payment\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to review\", exact: true }).click();\n+      await expect(page.getByRole(\"button\", { name: \"Place order\", exact: true })).toBeVisible();\n+    });\n+    // AC5: review step shows the order total unchanged before placing.\n+    await expectOrderTotal(page, PRODUCT.price);\n+\n+    await timed(timings, \"AC6\", \"place order\", async () => {\n+      await page.getByRole(\"button\", { name: \"Place order\", exact: true }).click();\n+      await page.waitForURL(/\\/order\\/[^/]+\\/confirmed/, { timeout: 30_000 });\n+    });\n+    // AC6 + AC7: confirmation message, order number, $100.00 total.\n+    const orderNumber = await expectOrderConfirmed(page, { total: PRODUCT.price });\n+    expect(orderNumber).toBeGreaterThan(0);\n+\n+    await timed(timings, \"AC8\", \"order saved in account history\", async () => {\n+      await page.goto(`/${COUNTRY}/account/orders`);\n+      await expectOrderInHistory(page, orderNumber);\n+    });\n+    await page.screenshot({ path: testInfo.outputPath(\"final-state.png\"), fullPage: true });\n+\n+    await testInfo.attach(\"step-timings.json\", {\n+      contentType: \"application/json\",\n+      body: JSON.stringify({ orderNumber, total_ms: Date.now() - t0, steps: timings }, null, 2),\n+    });\n+  });\n+\n+  test(\"twin (exception): a served wrong order total ($99.00) makes the confirmation check reject (AC7)\", async ({ page, customer }, testInfo) => {\n+    await findAndAddProduct(page);\n+    await openCart(page);\n+    const fault: FaultSpec = { customerId: customer.id, path: \"order.total\", value: 99, method: \"GET\", urlIncludes: \"/store/orders/\", note: \"J645 twin\" };\n+    const id = await registerFault(fault);\n+    try {\n+      await page.getByRole(\"link\", { name: \"Go to checkout\", exact: true }).click();\n+      await expect(page.getByRole(\"heading\", { name: \"Shipping Address\", exact: true, level: 2 })).toBeVisible();\n+      await fillAddress(page, customer);\n+      await page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true }).click();\n+      await page.getByRole(\"radio\", { name: /^Free Shipping\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to payment\", exact: true }).click();\n+      await page.getByRole(\"radio\", { name: /^Manual Payment\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to review\", exact: true }).click();\n+      await page.getByRole(\"button\", { name: \"Place order\", exact: true }).click();\n+      await page.waitForURL(/\\/order\\/[^/]+\\/confirmed/, { timeout: 30_000 });\n+      const { received, rejection } = await expectCheckRejects(() => expectOrderConfirmed(page, { total: PRODUCT.price }), /^Total\\s*\\$99\\.00$/);\n+      const served = await expectFaultServed(id);\n+      await recordTwinProof(testInfo, { journey: \"06-checkout-step-criteria\", check: \"expectOrderConfirmed(page, { total: '$100.00' })\", fault, served, received, rejection });\n+    } finally {\n+      await deleteFault(id);\n+    }\n+  });\n+});",
+          "actualWorkers": 4
+        },
+        "id": "setup",
+        "name": "setup",
+        "testDir": "/home/runner/work/demo-store/demo-store/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/auth\\.setup\\.ts/"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/home/runner/work/demo-store/demo-store/test-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/proofskiff/demo-store/commit/b316fe64777fae17800576d714cbf5d13ef72502",
+            "commitHash": "b316fe64777fae17800576d714cbf5d13ef72502",
+            "prHref": "https://github.com/proofskiff/demo-store/pull/3",
+            "prTitle": "Synthetic full checkout journey (cart → test payment → saved order)",
+            "prBaseHash": "4c075f838344207aef91e3f5b5115a3f9eda74ce",
+            "buildHref": "https://github.com/proofskiff/demo-store/actions/runs/48602207116"
+          },
+          "gitCommit": {
+            "shortHash": "b316fe6",
+            "hash": "b316fe64777fae17800576d714cbf5d13ef72502",
+            "subject": "Merge 5c03aff3f1690993190f668b5472dddc3255b4f3 into 4c075f838344207aef91e3f5b5115a3f9eda74ce",
+            "body": "Merge 5c03aff3f1690993190f668b5472dddc3255b4f3 into 4c075f838344207aef91e3f5b5115a3f9eda74ce\n",
+            "author": {
+              "name": "proofskiff-ops",
+              "email": "ops@proofskiff.com",
+              "time": 1796923076000
+            },
+            "committer": {
+              "name": "GitHub",
+              "email": "noreply@github.com",
+              "time": 1796923076000
+            },
+            "branch": "HEAD"
+          },
+          "gitDiff": "diff --git a/.github/workflows/e2e.yml b/.github/workflows/e2e.yml\nindex 04e84df..2b4f0de 100644\n--- a/.github/workflows/e2e.yml\n+++ b/.github/workflows/e2e.yml\n@@ -70,6 +70,14 @@ jobs:\n           path: evidence/\r\n           retention-days: 30\r\n \r\n+      - name: Upload exact results.json (the file the run wrote, unsanitised copy not used)\r\n+        if: always()\r\n+        uses: actions/upload-artifact@v4\r\n+        with:\r\n+          name: results-json\r\n+          path: test-results/results.json\r\n+          retention-days: 30\r\n+\r\n       - name: Stack logs on failure\r\n         if: failure()\r\n         run: tail -n 80 .run/*.log || true\r\ndiff --git a/e2e/journeys/06-checkout-step-criteria.spec.ts b/e2e/journeys/06-checkout-step-criteria.spec.ts\nnew file mode 100644\nindex 0000000..3ee3a4c\n--- /dev/null\n+++ b/e2e/journeys/06-checkout-step-criteria.spec.ts\n@@ -0,0 +1,133 @@\n+/**\n+ * Job 645: one continuous synthetic journey, cart -> test-payment confirmation -> saved order,\n+ * with a criterion checked at every step (AC1-AC8) and one exception path (AC9 + twin).\n+ * Uses only the harness's shared helpers and the manual (no-money) payment provider.\n+ * Per-step timings are attached to the test as step-timings.json.\n+ */\n+import { customerTest as test, expect } from \"../support/fixtures\";\n+import { COUNTRY, PRODUCT } from \"../support/env\";\n+import { expectOrderConfirmed, expectOrderInHistory, expectOrderTotal, expectProductInCart } from \"../support/checks\";\n+import { field, findAndAddProduct, openCart } from \"../support/flows\";\n+import { deleteFault, expectFaultServed, registerFault, type FaultSpec } from \"../support/faults\";\n+import { expectCheckRejects, recordTwinProof } from \"../support/twin\";\n+\n+type Timing = { ac: string; step: string; ms: number };\n+\n+async function timed<T>(timings: Timing[], ac: string, step: string, fn: () => Promise<T>): Promise<T> {\n+  const t0 = Date.now();\n+  try {\n+    return await fn();\n+  } finally {\n+    timings.push({ ac, step, ms: Date.now() - t0 });\n+  }\n+}\n+\n+async function fillAddress(page: import(\"@playwright/test\").Page, c: { firstName: string; lastName: string; email: string }) {\n+  await field(page, \"First name\").fill(c.firstName);\n+  await field(page, \"Last name\").fill(c.lastName);\n+  await field(page, \"Address\").first().fill(\"1 Demo Street\");\n+  await field(page, \"Postal code\").fill(\"78701\");\n+  await field(page, \"City\").fill(\"Austin\");\n+  await field(page, \"State / Province\").fill(\"TX\");\n+  const email = field(page, \"Email\");\n+  if (await email.isEditable()) await email.fill(c.email);\n+}\n+\n+test.describe(\"Job 645: checkout journey with per-step criteria\", () => {\n+  test(\"AC1-AC8: cart to test-payment confirmation to saved order, with AC9 empty-address exception\", async ({ page, customer }, testInfo) => {\n+    const timings: Timing[] = [];\n+    const t0 = Date.now();\n+\n+    await timed(timings, \"AC1\", \"find product and add to cart\", async () => {\n+      await findAndAddProduct(page);\n+      await openCart(page);\n+    });\n+    // AC1: cart has exactly one line, qty 1, $100.00; summary total $100.00.\n+    await expectProductInCart(page, { title: PRODUCT.title, lineTotal: PRODUCT.price });\n+    await expectOrderTotal(page, PRODUCT.price);\n+\n+    await timed(timings, \"AC2\", \"go to checkout\", async () => {\n+      await page.getByRole(\"link\", { name: \"Go to checkout\", exact: true }).click();\n+      await expect(page.getByRole(\"heading\", { name: \"Shipping Address\", exact: true, level: 2 })).toBeVisible();\n+    });\n+    // AC2: checkout opens on the address step, with the same $100.00 total and no later step yet usable.\n+    await expectOrderTotal(page, PRODUCT.price);\n+    await expect(page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true })).toBeVisible();\n+\n+    // AC9 (exception path): with required fields empty, the address step does not advance.\n+    await timed(timings, \"AC9\", \"empty address is refused\", async () => {\n+      await page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true }).click();\n+      await expect(page.getByRole(\"radio\", { name: /^Free Shipping\\b/ })).toHaveCount(0);\n+      await expect(page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true })).toBeVisible();\n+    });\n+\n+    await timed(timings, \"AC3\", \"valid address to delivery\", async () => {\n+      await fillAddress(page, customer);\n+      await page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true }).click();\n+      await expect(page.getByRole(\"radio\", { name: /^Free Shipping\\b/ })).toBeVisible();\n+    });\n+    // AC3: the entered address is kept (shown in the collapsed address summary).\n+    await expect(page.getByText(\"1 Demo Street\", { exact: false }).first()).toBeVisible();\n+    await expect(page.getByText(/Austin/).first()).toBeVisible();\n+\n+    await timed(timings, \"AC4\", \"choose free shipping\", async () => {\n+      await page.getByRole(\"radio\", { name: /^Free Shipping\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to payment\", exact: true }).click();\n+      await expect(page.getByRole(\"radio\", { name: /^Manual Payment\\b/ })).toBeVisible();\n+    });\n+    // AC4: shipping is free and the total is still $100.00.\n+    await expect(page.getByText(/^Shipping\\s*\\$0\\.00$|^Shipping\\s*Free$/i).filter({ visible: true })).toBeVisible();\n+    await expectOrderTotal(page, PRODUCT.price);\n+\n+    await timed(timings, \"AC5\", \"choose manual test payment\", async () => {\n+      await page.getByRole(\"radio\", { name: /^Manual Payment\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to review\", exact: true }).click();\n+      await expect(page.getByRole(\"button\", { name: \"Place order\", exact: true })).toBeVisible();\n+    });\n+    // AC5: review step shows the order total unchanged before placing.\n+    await expectOrderTotal(page, PRODUCT.price);\n+\n+    await timed(timings, \"AC6\", \"place order\", async () => {\n+      await page.getByRole(\"button\", { name: \"Place order\", exact: true }).click();\n+      await page.waitForURL(/\\/order\\/[^/]+\\/confirmed/, { timeout: 30_000 });\n+    });\n+    // AC6 + AC7: confirmation message, order number, $100.00 total.\n+    const orderNumber = await expectOrderConfirmed(page, { total: PRODUCT.price });\n+    expect(orderNumber).toBeGreaterThan(0);\n+\n+    await timed(timings, \"AC8\", \"order saved in account history\", async () => {\n+      await page.goto(`/${COUNTRY}/account/orders`);\n+      await expectOrderInHistory(page, orderNumber);\n+    });\n+    await page.screenshot({ path: testInfo.outputPath(\"final-state.png\"), fullPage: true });\n+\n+    await testInfo.attach(\"step-timings.json\", {\n+      contentType: \"application/json\",\n+      body: JSON.stringify({ orderNumber, total_ms: Date.now() - t0, steps: timings }, null, 2),\n+    });\n+  });\n+\n+  test(\"twin (exception): a served wrong order total ($99.00) makes the confirmation check reject (AC7)\", async ({ page, customer }, testInfo) => {\n+    await findAndAddProduct(page);\n+    await openCart(page);\n+    const fault: FaultSpec = { customerId: customer.id, path: \"order.total\", value: 99, method: \"GET\", urlIncludes: \"/store/orders/\", note: \"J645 twin\" };\n+    const id = await registerFault(fault);\n+    try {\n+      await page.getByRole(\"link\", { name: \"Go to checkout\", exact: true }).click();\n+      await expect(page.getByRole(\"heading\", { name: \"Shipping Address\", exact: true, level: 2 })).toBeVisible();\n+      await fillAddress(page, customer);\n+      await page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true }).click();\n+      await page.getByRole(\"radio\", { name: /^Free Shipping\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to payment\", exact: true }).click();\n+      await page.getByRole(\"radio\", { name: /^Manual Payment\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to review\", exact: true }).click();\n+      await page.getByRole(\"button\", { name: \"Place order\", exact: true }).click();\n+      await page.waitForURL(/\\/order\\/[^/]+\\/confirmed/, { timeout: 30_000 });\n+      const { received, rejection } = await expectCheckRejects(() => expectOrderConfirmed(page, { total: PRODUCT.price }), /^Total\\s*\\$99\\.00$/);\n+      const served = await expectFaultServed(id);\n+      await recordTwinProof(testInfo, { journey: \"06-checkout-step-criteria\", check: \"expectOrderConfirmed(page, { total: '$100.00' })\", fault, served, received, rejection });\n+    } finally {\n+      await deleteFault(id);\n+    }\n+  });\n+});",
+          "actualWorkers": 4
+        },
+        "id": "journeys",
+        "name": "journeys",
+        "testDir": "/home/runner/work/demo-store/demo-store/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/journeys\\/.*\\.spec\\.ts/"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/runner/work/demo-store/demo-store/test-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/proofskiff/demo-store/commit/b316fe64777fae17800576d714cbf5d13ef72502",
+            "commitHash": "b316fe64777fae17800576d714cbf5d13ef72502",
+            "prHref": "https://github.com/proofskiff/demo-store/pull/3",
+            "prTitle": "Synthetic full checkout journey (cart → test payment → saved order)",
+            "prBaseHash": "4c075f838344207aef91e3f5b5115a3f9eda74ce",
+            "buildHref": "https://github.com/proofskiff/demo-store/actions/runs/48602207116"
+          },
+          "gitCommit": {
+            "shortHash": "b316fe6",
+            "hash": "b316fe64777fae17800576d714cbf5d13ef72502",
+            "subject": "Merge 5c03aff3f1690993190f668b5472dddc3255b4f3 into 4c075f838344207aef91e3f5b5115a3f9eda74ce",
+            "body": "Merge 5c03aff3f1690993190f668b5472dddc3255b4f3 into 4c075f838344207aef91e3f5b5115a3f9eda74ce\n",
+            "author": {
+              "name": "proofskiff-ops",
+              "email": "ops@proofskiff.com",
+              "time": 1796923076000
+            },
+            "committer": {
+              "name": "GitHub",
+              "email": "noreply@github.com",
+              "time": 1796923076000
+            },
+            "branch": "HEAD"
+          },
+          "gitDiff": "diff --git a/.github/workflows/e2e.yml b/.github/workflows/e2e.yml\nindex 04e84df..2b4f0de 100644\n--- a/.github/workflows/e2e.yml\n+++ b/.github/workflows/e2e.yml\n@@ -70,6 +70,14 @@ jobs:\n           path: evidence/\r\n           retention-days: 30\r\n \r\n+      - name: Upload exact results.json (the file the run wrote, unsanitised copy not used)\r\n+        if: always()\r\n+        uses: actions/upload-artifact@v4\r\n+        with:\r\n+          name: results-json\r\n+          path: test-results/results.json\r\n+          retention-days: 30\r\n+\r\n       - name: Stack logs on failure\r\n         if: failure()\r\n         run: tail -n 80 .run/*.log || true\r\ndiff --git a/e2e/journeys/06-checkout-step-criteria.spec.ts b/e2e/journeys/06-checkout-step-criteria.spec.ts\nnew file mode 100644\nindex 0000000..3ee3a4c\n--- /dev/null\n+++ b/e2e/journeys/06-checkout-step-criteria.spec.ts\n@@ -0,0 +1,133 @@\n+/**\n+ * Job 645: one continuous synthetic journey, cart -> test-payment confirmation -> saved order,\n+ * with a criterion checked at every step (AC1-AC8) and one exception path (AC9 + twin).\n+ * Uses only the harness's shared helpers and the manual (no-money) payment provider.\n+ * Per-step timings are attached to the test as step-timings.json.\n+ */\n+import { customerTest as test, expect } from \"../support/fixtures\";\n+import { COUNTRY, PRODUCT } from \"../support/env\";\n+import { expectOrderConfirmed, expectOrderInHistory, expectOrderTotal, expectProductInCart } from \"../support/checks\";\n+import { field, findAndAddProduct, openCart } from \"../support/flows\";\n+import { deleteFault, expectFaultServed, registerFault, type FaultSpec } from \"../support/faults\";\n+import { expectCheckRejects, recordTwinProof } from \"../support/twin\";\n+\n+type Timing = { ac: string; step: string; ms: number };\n+\n+async function timed<T>(timings: Timing[], ac: string, step: string, fn: () => Promise<T>): Promise<T> {\n+  const t0 = Date.now();\n+  try {\n+    return await fn();\n+  } finally {\n+    timings.push({ ac, step, ms: Date.now() - t0 });\n+  }\n+}\n+\n+async function fillAddress(page: import(\"@playwright/test\").Page, c: { firstName: string; lastName: string; email: string }) {\n+  await field(page, \"First name\").fill(c.firstName);\n+  await field(page, \"Last name\").fill(c.lastName);\n+  await field(page, \"Address\").first().fill(\"1 Demo Street\");\n+  await field(page, \"Postal code\").fill(\"78701\");\n+  await field(page, \"City\").fill(\"Austin\");\n+  await field(page, \"State / Province\").fill(\"TX\");\n+  const email = field(page, \"Email\");\n+  if (await email.isEditable()) await email.fill(c.email);\n+}\n+\n+test.describe(\"Job 645: checkout journey with per-step criteria\", () => {\n+  test(\"AC1-AC8: cart to test-payment confirmation to saved order, with AC9 empty-address exception\", async ({ page, customer }, testInfo) => {\n+    const timings: Timing[] = [];\n+    const t0 = Date.now();\n+\n+    await timed(timings, \"AC1\", \"find product and add to cart\", async () => {\n+      await findAndAddProduct(page);\n+      await openCart(page);\n+    });\n+    // AC1: cart has exactly one line, qty 1, $100.00; summary total $100.00.\n+    await expectProductInCart(page, { title: PRODUCT.title, lineTotal: PRODUCT.price });\n+    await expectOrderTotal(page, PRODUCT.price);\n+\n+    await timed(timings, \"AC2\", \"go to checkout\", async () => {\n+      await page.getByRole(\"link\", { name: \"Go to checkout\", exact: true }).click();\n+      await expect(page.getByRole(\"heading\", { name: \"Shipping Address\", exact: true, level: 2 })).toBeVisible();\n+    });\n+    // AC2: checkout opens on the address step, with the same $100.00 total and no later step yet usable.\n+    await expectOrderTotal(page, PRODUCT.price);\n+    await expect(page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true })).toBeVisible();\n+\n+    // AC9 (exception path): with required fields empty, the address step does not advance.\n+    await timed(timings, \"AC9\", \"empty address is refused\", async () => {\n+      await page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true }).click();\n+      await expect(page.getByRole(\"radio\", { name: /^Free Shipping\\b/ })).toHaveCount(0);\n+      await expect(page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true })).toBeVisible();\n+    });\n+\n+    await timed(timings, \"AC3\", \"valid address to delivery\", async () => {\n+      await fillAddress(page, customer);\n+      await page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true }).click();\n+      await expect(page.getByRole(\"radio\", { name: /^Free Shipping\\b/ })).toBeVisible();\n+    });\n+    // AC3: the entered address is kept (shown in the collapsed address summary).\n+    await expect(page.getByText(\"1 Demo Street\", { exact: false }).first()).toBeVisible();\n+    await expect(page.getByText(/Austin/).first()).toBeVisible();\n+\n+    await timed(timings, \"AC4\", \"choose free shipping\", async () => {\n+      await page.getByRole(\"radio\", { name: /^Free Shipping\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to payment\", exact: true }).click();\n+      await expect(page.getByRole(\"radio\", { name: /^Manual Payment\\b/ })).toBeVisible();\n+    });\n+    // AC4: shipping is free and the total is still $100.00.\n+    await expect(page.getByText(/^Shipping\\s*\\$0\\.00$|^Shipping\\s*Free$/i).filter({ visible: true })).toBeVisible();\n+    await expectOrderTotal(page, PRODUCT.price);\n+\n+    await timed(timings, \"AC5\", \"choose manual test payment\", async () => {\n+      await page.getByRole(\"radio\", { name: /^Manual Payment\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to review\", exact: true }).click();\n+      await expect(page.getByRole(\"button\", { name: \"Place order\", exact: true })).toBeVisible();\n+    });\n+    // AC5: review step shows the order total unchanged before placing.\n+    await expectOrderTotal(page, PRODUCT.price);\n+\n+    await timed(timings, \"AC6\", \"place order\", async () => {\n+      await page.getByRole(\"button\", { name: \"Place order\", exact: true }).click();\n+      await page.waitForURL(/\\/order\\/[^/]+\\/confirmed/, { timeout: 30_000 });\n+    });\n+    // AC6 + AC7: confirmation message, order number, $100.00 total.\n+    const orderNumber = await expectOrderConfirmed(page, { total: PRODUCT.price });\n+    expect(orderNumber).toBeGreaterThan(0);\n+\n+    await timed(timings, \"AC8\", \"order saved in account history\", async () => {\n+      await page.goto(`/${COUNTRY}/account/orders`);\n+      await expectOrderInHistory(page, orderNumber);\n+    });\n+    await page.screenshot({ path: testInfo.outputPath(\"final-state.png\"), fullPage: true });\n+\n+    await testInfo.attach(\"step-timings.json\", {\n+      contentType: \"application/json\",\n+      body: JSON.stringify({ orderNumber, total_ms: Date.now() - t0, steps: timings }, null, 2),\n+    });\n+  });\n+\n+  test(\"twin (exception): a served wrong order total ($99.00) makes the confirmation check reject (AC7)\", async ({ page, customer }, testInfo) => {\n+    await findAndAddProduct(page);\n+    await openCart(page);\n+    const fault: FaultSpec = { customerId: customer.id, path: \"order.total\", value: 99, method: \"GET\", urlIncludes: \"/store/orders/\", note: \"J645 twin\" };\n+    const id = await registerFault(fault);\n+    try {\n+      await page.getByRole(\"link\", { name: \"Go to checkout\", exact: true }).click();\n+      await expect(page.getByRole(\"heading\", { name: \"Shipping Address\", exact: true, level: 2 })).toBeVisible();\n+      await fillAddress(page, customer);\n+      await page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true }).click();\n+      await page.getByRole(\"radio\", { name: /^Free Shipping\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to payment\", exact: true }).click();\n+      await page.getByRole(\"radio\", { name: /^Manual Payment\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to review\", exact: true }).click();\n+      await page.getByRole(\"button\", { name: \"Place order\", exact: true }).click();\n+      await page.waitForURL(/\\/order\\/[^/]+\\/confirmed/, { timeout: 30_000 });\n+      const { received, rejection } = await expectCheckRejects(() => expectOrderConfirmed(page, { total: PRODUCT.price }), /^Total\\s*\\$99\\.00$/);\n+      const served = await expectFaultServed(id);\n+      await recordTwinProof(testInfo, { journey: \"06-checkout-step-criteria\", check: \"expectOrderConfirmed(page, { total: '$100.00' })\", fault, served, received, rejection });\n+    } finally {\n+      await deleteFault(id);\n+    }\n+  });\n+});",
+          "actualWorkers": 4
+        },
+        "name": "meta",
+        "testDir": "/home/runner/work/demo-store/demo-store/e2e",
+        "snapshotDir": "/home/runner/work/demo-store/demo-store/e2e",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 60000,
+        "use": {
+          "baseURL": "http://localhost:8000",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "trace": "off",
+          "screenshot": "only-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "meta"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/runner/work/demo-store/demo-store/test-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/proofskiff/demo-store/commit/b316fe64777fae17800576d714cbf5d13ef72502",
+            "commitHash": "b316fe64777fae17800576d714cbf5d13ef72502",
+            "prHref": "https://github.com/proofskiff/demo-store/pull/3",
+            "prTitle": "Synthetic full checkout journey (cart → test payment → saved order)",
+            "prBaseHash": "4c075f838344207aef91e3f5b5115a3f9eda74ce",
+            "buildHref": "https://github.com/proofskiff/demo-store/actions/runs/48602207116"
+          },
+          "gitCommit": {
+            "shortHash": "b316fe6",
+            "hash": "b316fe64777fae17800576d714cbf5d13ef72502",
+            "subject": "Merge 5c03aff3f1690993190f668b5472dddc3255b4f3 into 4c075f838344207aef91e3f5b5115a3f9eda74ce",
+            "body": "Merge 5c03aff3f1690993190f668b5472dddc3255b4f3 into 4c075f838344207aef91e3f5b5115a3f9eda74ce\n",
+            "author": {
+              "name": "proofskiff-ops",
+              "email": "ops@proofskiff.com",
+              "time": 1796923076000
+            },
+            "committer": {
+              "name": "GitHub",
+              "email": "noreply@github.com",
+              "time": 1796923076000
+            },
+            "branch": "HEAD"
+          },
+          "gitDiff": "diff --git a/.github/workflows/e2e.yml b/.github/workflows/e2e.yml\nindex 04e84df..2b4f0de 100644\n--- a/.github/workflows/e2e.yml\n+++ b/.github/workflows/e2e.yml\n@@ -70,6 +70,14 @@ jobs:\n           path: evidence/\r\n           retention-days: 30\r\n \r\n+      - name: Upload exact results.json (the file the run wrote, unsanitised copy not used)\r\n+        if: always()\r\n+        uses: actions/upload-artifact@v4\r\n+        with:\r\n+          name: results-json\r\n+          path: test-results/results.json\r\n+          retention-days: 30\r\n+\r\n       - name: Stack logs on failure\r\n         if: failure()\r\n         run: tail -n 80 .run/*.log || true\r\ndiff --git a/e2e/journeys/06-checkout-step-criteria.spec.ts b/e2e/journeys/06-checkout-step-criteria.spec.ts\nnew file mode 100644\nindex 0000000..3ee3a4c\n--- /dev/null\n+++ b/e2e/journeys/06-checkout-step-criteria.spec.ts\n@@ -0,0 +1,133 @@\n+/**\n+ * Job 645: one continuous synthetic journey, cart -> test-payment confirmation -> saved order,\n+ * with a criterion checked at every step (AC1-AC8) and one exception path (AC9 + twin).\n+ * Uses only the harness's shared helpers and the manual (no-money) payment provider.\n+ * Per-step timings are attached to the test as step-timings.json.\n+ */\n+import { customerTest as test, expect } from \"../support/fixtures\";\n+import { COUNTRY, PRODUCT } from \"../support/env\";\n+import { expectOrderConfirmed, expectOrderInHistory, expectOrderTotal, expectProductInCart } from \"../support/checks\";\n+import { field, findAndAddProduct, openCart } from \"../support/flows\";\n+import { deleteFault, expectFaultServed, registerFault, type FaultSpec } from \"../support/faults\";\n+import { expectCheckRejects, recordTwinProof } from \"../support/twin\";\n+\n+type Timing = { ac: string; step: string; ms: number };\n+\n+async function timed<T>(timings: Timing[], ac: string, step: string, fn: () => Promise<T>): Promise<T> {\n+  const t0 = Date.now();\n+  try {\n+    return await fn();\n+  } finally {\n+    timings.push({ ac, step, ms: Date.now() - t0 });\n+  }\n+}\n+\n+async function fillAddress(page: import(\"@playwright/test\").Page, c: { firstName: string; lastName: string; email: string }) {\n+  await field(page, \"First name\").fill(c.firstName);\n+  await field(page, \"Last name\").fill(c.lastName);\n+  await field(page, \"Address\").first().fill(\"1 Demo Street\");\n+  await field(page, \"Postal code\").fill(\"78701\");\n+  await field(page, \"City\").fill(\"Austin\");\n+  await field(page, \"State / Province\").fill(\"TX\");\n+  const email = field(page, \"Email\");\n+  if (await email.isEditable()) await email.fill(c.email);\n+}\n+\n+test.describe(\"Job 645: checkout journey with per-step criteria\", () => {\n+  test(\"AC1-AC8: cart to test-payment confirmation to saved order, with AC9 empty-address exception\", async ({ page, customer }, testInfo) => {\n+    const timings: Timing[] = [];\n+    const t0 = Date.now();\n+\n+    await timed(timings, \"AC1\", \"find product and add to cart\", async () => {\n+      await findAndAddProduct(page);\n+      await openCart(page);\n+    });\n+    // AC1: cart has exactly one line, qty 1, $100.00; summary total $100.00.\n+    await expectProductInCart(page, { title: PRODUCT.title, lineTotal: PRODUCT.price });\n+    await expectOrderTotal(page, PRODUCT.price);\n+\n+    await timed(timings, \"AC2\", \"go to checkout\", async () => {\n+      await page.getByRole(\"link\", { name: \"Go to checkout\", exact: true }).click();\n+      await expect(page.getByRole(\"heading\", { name: \"Shipping Address\", exact: true, level: 2 })).toBeVisible();\n+    });\n+    // AC2: checkout opens on the address step, with the same $100.00 total and no later step yet usable.\n+    await expectOrderTotal(page, PRODUCT.price);\n+    await expect(page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true })).toBeVisible();\n+\n+    // AC9 (exception path): with required fields empty, the address step does not advance.\n+    await timed(timings, \"AC9\", \"empty address is refused\", async () => {\n+      await page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true }).click();\n+      await expect(page.getByRole(\"radio\", { name: /^Free Shipping\\b/ })).toHaveCount(0);\n+      await expect(page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true })).toBeVisible();\n+    });\n+\n+    await timed(timings, \"AC3\", \"valid address to delivery\", async () => {\n+      await fillAddress(page, customer);\n+      await page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true }).click();\n+      await expect(page.getByRole(\"radio\", { name: /^Free Shipping\\b/ })).toBeVisible();\n+    });\n+    // AC3: the entered address is kept (shown in the collapsed address summary).\n+    await expect(page.getByText(\"1 Demo Street\", { exact: false }).first()).toBeVisible();\n+    await expect(page.getByText(/Austin/).first()).toBeVisible();\n+\n+    await timed(timings, \"AC4\", \"choose free shipping\", async () => {\n+      await page.getByRole(\"radio\", { name: /^Free Shipping\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to payment\", exact: true }).click();\n+      await expect(page.getByRole(\"radio\", { name: /^Manual Payment\\b/ })).toBeVisible();\n+    });\n+    // AC4: shipping is free and the total is still $100.00.\n+    await expect(page.getByText(/^Shipping\\s*\\$0\\.00$|^Shipping\\s*Free$/i).filter({ visible: true })).toBeVisible();\n+    await expectOrderTotal(page, PRODUCT.price);\n+\n+    await timed(timings, \"AC5\", \"choose manual test payment\", async () => {\n+      await page.getByRole(\"radio\", { name: /^Manual Payment\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to review\", exact: true }).click();\n+      await expect(page.getByRole(\"button\", { name: \"Place order\", exact: true })).toBeVisible();\n+    });\n+    // AC5: review step shows the order total unchanged before placing.\n+    await expectOrderTotal(page, PRODUCT.price);\n+\n+    await timed(timings, \"AC6\", \"place order\", async () => {\n+      await page.getByRole(\"button\", { name: \"Place order\", exact: true }).click();\n+      await page.waitForURL(/\\/order\\/[^/]+\\/confirmed/, { timeout: 30_000 });\n+    });\n+    // AC6 + AC7: confirmation message, order number, $100.00 total.\n+    const orderNumber = await expectOrderConfirmed(page, { total: PRODUCT.price });\n+    expect(orderNumber).toBeGreaterThan(0);\n+\n+    await timed(timings, \"AC8\", \"order saved in account history\", async () => {\n+      await page.goto(`/${COUNTRY}/account/orders`);\n+      await expectOrderInHistory(page, orderNumber);\n+    });\n+    await page.screenshot({ path: testInfo.outputPath(\"final-state.png\"), fullPage: true });\n+\n+    await testInfo.attach(\"step-timings.json\", {\n+      contentType: \"application/json\",\n+      body: JSON.stringify({ orderNumber, total_ms: Date.now() - t0, steps: timings }, null, 2),\n+    });\n+  });\n+\n+  test(\"twin (exception): a served wrong order total ($99.00) makes the confirmation check reject (AC7)\", async ({ page, customer }, testInfo) => {\n+    await findAndAddProduct(page);\n+    await openCart(page);\n+    const fault: FaultSpec = { customerId: customer.id, path: \"order.total\", value: 99, method: \"GET\", urlIncludes: \"/store/orders/\", note: \"J645 twin\" };\n+    const id = await registerFault(fault);\n+    try {\n+      await page.getByRole(\"link\", { name: \"Go to checkout\", exact: true }).click();\n+      await expect(page.getByRole(\"heading\", { name: \"Shipping Address\", exact: true, level: 2 })).toBeVisible();\n+      await fillAddress(page, customer);\n+      await page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true }).click();\n+      await page.getByRole(\"radio\", { name: /^Free Shipping\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to payment\", exact: true }).click();\n+      await page.getByRole(\"radio\", { name: /^Manual Payment\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to review\", exact: true }).click();\n+      await page.getByRole(\"button\", { name: \"Place order\", exact: true }).click();\n+      await page.waitForURL(/\\/order\\/[^/]+\\/confirmed/, { timeout: 30_000 });\n+      const { received, rejection } = await expectCheckRejects(() => expectOrderConfirmed(page, { total: PRODUCT.price }), /^Total\\s*\\$99\\.00$/);\n+      const served = await expectFaultServed(id);\n+      await recordTwinProof(testInfo, { journey: \"06-checkout-step-criteria\", check: \"expectOrderConfirmed(page, { total: '$100.00' })\", fault, served, received, rejection });\n+    } finally {\n+      await deleteFault(id);\n+    }\n+  });\n+});",
+          "actualWorkers": 4
+        },
+        "name": "setup",
+        "testDir": "/home/runner/work/demo-store/demo-store/e2e",
+        "snapshotDir": "/home/runner/work/demo-store/demo-store/e2e",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 60000,
+        "use": {
+          "baseURL": "http://localhost:8000",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "trace": "off",
+          "screenshot": "off",
+          "video": "off"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "setup"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/runner/work/demo-store/demo-store/test-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/proofskiff/demo-store/commit/b316fe64777fae17800576d714cbf5d13ef72502",
+            "commitHash": "b316fe64777fae17800576d714cbf5d13ef72502",
+            "prHref": "https://github.com/proofskiff/demo-store/pull/3",
+            "prTitle": "Synthetic full checkout journey (cart → test payment → saved order)",
+            "prBaseHash": "4c075f838344207aef91e3f5b5115a3f9eda74ce",
+            "buildHref": "https://github.com/proofskiff/demo-store/actions/runs/48602207116"
+          },
+          "gitCommit": {
+            "shortHash": "b316fe6",
+            "hash": "b316fe64777fae17800576d714cbf5d13ef72502",
+            "subject": "Merge 5c03aff3f1690993190f668b5472dddc3255b4f3 into 4c075f838344207aef91e3f5b5115a3f9eda74ce",
+            "body": "Merge 5c03aff3f1690993190f668b5472dddc3255b4f3 into 4c075f838344207aef91e3f5b5115a3f9eda74ce\n",
+            "author": {
+              "name": "proofskiff-ops",
+              "email": "ops@proofskiff.com",
+              "time": 1796923076000
+            },
+            "committer": {
+              "name": "GitHub",
+              "email": "noreply@github.com",
+              "time": 1796923076000
+            },
+            "branch": "HEAD"
+          },
+          "gitDiff": "diff --git a/.github/workflows/e2e.yml b/.github/workflows/e2e.yml\nindex 04e84df..2b4f0de 100644\n--- a/.github/workflows/e2e.yml\n+++ b/.github/workflows/e2e.yml\n@@ -70,6 +70,14 @@ jobs:\n           path: evidence/\r\n           retention-days: 30\r\n \r\n+      - name: Upload exact results.json (the file the run wrote, unsanitised copy not used)\r\n+        if: always()\r\n+        uses: actions/upload-artifact@v4\r\n+        with:\r\n+          name: results-json\r\n+          path: test-results/results.json\r\n+          retention-days: 30\r\n+\r\n       - name: Stack logs on failure\r\n         if: failure()\r\n         run: tail -n 80 .run/*.log || true\r\ndiff --git a/e2e/journeys/06-checkout-step-criteria.spec.ts b/e2e/journeys/06-checkout-step-criteria.spec.ts\nnew file mode 100644\nindex 0000000..3ee3a4c\n--- /dev/null\n+++ b/e2e/journeys/06-checkout-step-criteria.spec.ts\n@@ -0,0 +1,133 @@\n+/**\n+ * Job 645: one continuous synthetic journey, cart -> test-payment confirmation -> saved order,\n+ * with a criterion checked at every step (AC1-AC8) and one exception path (AC9 + twin).\n+ * Uses only the harness's shared helpers and the manual (no-money) payment provider.\n+ * Per-step timings are attached to the test as step-timings.json.\n+ */\n+import { customerTest as test, expect } from \"../support/fixtures\";\n+import { COUNTRY, PRODUCT } from \"../support/env\";\n+import { expectOrderConfirmed, expectOrderInHistory, expectOrderTotal, expectProductInCart } from \"../support/checks\";\n+import { field, findAndAddProduct, openCart } from \"../support/flows\";\n+import { deleteFault, expectFaultServed, registerFault, type FaultSpec } from \"../support/faults\";\n+import { expectCheckRejects, recordTwinProof } from \"../support/twin\";\n+\n+type Timing = { ac: string; step: string; ms: number };\n+\n+async function timed<T>(timings: Timing[], ac: string, step: string, fn: () => Promise<T>): Promise<T> {\n+  const t0 = Date.now();\n+  try {\n+    return await fn();\n+  } finally {\n+    timings.push({ ac, step, ms: Date.now() - t0 });\n+  }\n+}\n+\n+async function fillAddress(page: import(\"@playwright/test\").Page, c: { firstName: string; lastName: string; email: string }) {\n+  await field(page, \"First name\").fill(c.firstName);\n+  await field(page, \"Last name\").fill(c.lastName);\n+  await field(page, \"Address\").first().fill(\"1 Demo Street\");\n+  await field(page, \"Postal code\").fill(\"78701\");\n+  await field(page, \"City\").fill(\"Austin\");\n+  await field(page, \"State / Province\").fill(\"TX\");\n+  const email = field(page, \"Email\");\n+  if (await email.isEditable()) await email.fill(c.email);\n+}\n+\n+test.describe(\"Job 645: checkout journey with per-step criteria\", () => {\n+  test(\"AC1-AC8: cart to test-payment confirmation to saved order, with AC9 empty-address exception\", async ({ page, customer }, testInfo) => {\n+    const timings: Timing[] = [];\n+    const t0 = Date.now();\n+\n+    await timed(timings, \"AC1\", \"find product and add to cart\", async () => {\n+      await findAndAddProduct(page);\n+      await openCart(page);\n+    });\n+    // AC1: cart has exactly one line, qty 1, $100.00; summary total $100.00.\n+    await expectProductInCart(page, { title: PRODUCT.title, lineTotal: PRODUCT.price });\n+    await expectOrderTotal(page, PRODUCT.price);\n+\n+    await timed(timings, \"AC2\", \"go to checkout\", async () => {\n+      await page.getByRole(\"link\", { name: \"Go to checkout\", exact: true }).click();\n+      await expect(page.getByRole(\"heading\", { name: \"Shipping Address\", exact: true, level: 2 })).toBeVisible();\n+    });\n+    // AC2: checkout opens on the address step, with the same $100.00 total and no later step yet usable.\n+    await expectOrderTotal(page, PRODUCT.price);\n+    await expect(page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true })).toBeVisible();\n+\n+    // AC9 (exception path): with required fields empty, the address step does not advance.\n+    await timed(timings, \"AC9\", \"empty address is refused\", async () => {\n+      await page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true }).click();\n+      await expect(page.getByRole(\"radio\", { name: /^Free Shipping\\b/ })).toHaveCount(0);\n+      await expect(page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true })).toBeVisible();\n+    });\n+\n+    await timed(timings, \"AC3\", \"valid address to delivery\", async () => {\n+      await fillAddress(page, customer);\n+      await page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true }).click();\n+      await expect(page.getByRole(\"radio\", { name: /^Free Shipping\\b/ })).toBeVisible();\n+    });\n+    // AC3: the entered address is kept (shown in the collapsed address summary).\n+    await expect(page.getByText(\"1 Demo Street\", { exact: false }).first()).toBeVisible();\n+    await expect(page.getByText(/Austin/).first()).toBeVisible();\n+\n+    await timed(timings, \"AC4\", \"choose free shipping\", async () => {\n+      await page.getByRole(\"radio\", { name: /^Free Shipping\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to payment\", exact: true }).click();\n+      await expect(page.getByRole(\"radio\", { name: /^Manual Payment\\b/ })).toBeVisible();\n+    });\n+    // AC4: shipping is free and the total is still $100.00.\n+    await expect(page.getByText(/^Shipping\\s*\\$0\\.00$|^Shipping\\s*Free$/i).filter({ visible: true })).toBeVisible();\n+    await expectOrderTotal(page, PRODUCT.price);\n+\n+    await timed(timings, \"AC5\", \"choose manual test payment\", async () => {\n+      await page.getByRole(\"radio\", { name: /^Manual Payment\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to review\", exact: true }).click();\n+      await expect(page.getByRole(\"button\", { name: \"Place order\", exact: true })).toBeVisible();\n+    });\n+    // AC5: review step shows the order total unchanged before placing.\n+    await expectOrderTotal(page, PRODUCT.price);\n+\n+    await timed(timings, \"AC6\", \"place order\", async () => {\n+      await page.getByRole(\"button\", { name: \"Place order\", exact: true }).click();\n+      await page.waitForURL(/\\/order\\/[^/]+\\/confirmed/, { timeout: 30_000 });\n+    });\n+    // AC6 + AC7: confirmation message, order number, $100.00 total.\n+    const orderNumber = await expectOrderConfirmed(page, { total: PRODUCT.price });\n+    expect(orderNumber).toBeGreaterThan(0);\n+\n+    await timed(timings, \"AC8\", \"order saved in account history\", async () => {\n+      await page.goto(`/${COUNTRY}/account/orders`);\n+      await expectOrderInHistory(page, orderNumber);\n+    });\n+    await page.screenshot({ path: testInfo.outputPath(\"final-state.png\"), fullPage: true });\n+\n+    await testInfo.attach(\"step-timings.json\", {\n+      contentType: \"application/json\",\n+      body: JSON.stringify({ orderNumber, total_ms: Date.now() - t0, steps: timings }, null, 2),\n+    });\n+  });\n+\n+  test(\"twin (exception): a served wrong order total ($99.00) makes the confirmation check reject (AC7)\", async ({ page, customer }, testInfo) => {\n+    await findAndAddProduct(page);\n+    await openCart(page);\n+    const fault: FaultSpec = { customerId: customer.id, path: \"order.total\", value: 99, method: \"GET\", urlIncludes: \"/store/orders/\", note: \"J645 twin\" };\n+    const id = await registerFault(fault);\n+    try {\n+      await page.getByRole(\"link\", { name: \"Go to checkout\", exact: true }).click();\n+      await expect(page.getByRole(\"heading\", { name: \"Shipping Address\", exact: true, level: 2 })).toBeVisible();\n+      await fillAddress(page, customer);\n+      await page.getByRole(\"button\", { name: \"Continue to delivery\", exact: true }).click();\n+      await page.getByRole(\"radio\", { name: /^Free Shipping\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to payment\", exact: true }).click();\n+      await page.getByRole(\"radio\", { name: /^Manual Payment\\b/ }).click();\n+      await page.getByRole(\"button\", { name: \"Continue to review\", exact: true }).click();\n+      await page.getByRole(\"button\", { name: \"Place order\", exact: true }).click();\n+      await page.waitForURL(/\\/order\\/[^/]+\\/confirmed/, { timeout: 30_000 });\n+      const { received, rejection } = await expectCheckRejects(() => expectOrderConfirmed(page, { total: PRODUCT.price }), /^Total\\s*\\$99\\.00$/);\n+      const served = await expectFaultServed(id);\n+      await recordTwinProof(testInfo, { journey: \"06-checkout-step-criteria\", check: \"expectOrderConfirmed(page, { total: '$100.00' })\", fault, served, received, rejection });\n+    } finally {\n+      await deleteFault(id);\n+    }\n+  });\n+});",
+          "actualWorkers": 4
+        },
+        "name": "journeys",
+        "testDir": "/home/runner/work/demo-store/demo-store/e2e",
+        "snapshotDir": "/home/runner/work/demo-store/demo-store/e2e",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 60000,
+        "use": {
+          "baseURL": "http://localhost:8000",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "trace": "on",
+          "screenshot": "only-on-failure"
+        },
+        "dependencies": [
+          "setup"
+        ],
+        "ignoreSnapshots": false,
+        "__projectId": "journeys"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "html",
+        {
+          "open": "never",
+          "outputFolder": "playwright-report"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "test-results/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 4,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "meta/route-announcer.spec.ts",
+      "file": "meta/route-announcer.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "route announcer collision",
+          "file": "meta/route-announcer.spec.ts",
+          "line": 21,
+          "column": 6,
+          "specs": [
+            {
+              "title": "fixed expectOrderConfirmed passes with the announcer present",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 319,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:26:53.643Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "adbae01b48127acf3ddb-ecd0a6bf74e59e53ad35",
+              "file": "meta/route-announcer.spec.ts",
+              "line": 28,
+              "column": 3
+            },
+            {
+              "title": "old substring locator throws a strict-mode violation on the same page",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 337,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:26:53.658Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "adbae01b48127acf3ddb-aac453db0a926fc89ff9",
+              "file": "meta/route-announcer.spec.ts",
+              "line": 32,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "meta/twin-helper.spec.ts",
+      "file": "meta/twin-helper.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "twin helper self-test",
+          "file": "meta/twin-helper.spec.ts",
+          "line": 19,
+          "column": 6,
+          "specs": [
+            {
+              "title": "accepts: assertion error whose received value is the wrong value",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 1753,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:26:53.703Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-06f04dac93bc3929c254",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 21,
+              "column": 3
+            },
+            {
+              "title": "rejects: the check passes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 346,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:26:53.723Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-25ff00444b386e440af1",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 28,
+              "column": 3
+            },
+            {
+              "title": "rejects: received value is not the wrong value",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1625,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:26:54.283Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-1637035e05e5cabf05c0",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 33,
+              "column": 3
+            },
+            {
+              "title": "rejects: element missing",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1628,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:26:54.298Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-032dd1b3a878f16e9646",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 38,
+              "column": 3
+            },
+            {
+              "title": "rejects: navigation / non-assertion error",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 174,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:26:54.298Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-8fad0e6e703ef3f90471",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 43,
+              "column": 3
+            },
+            {
+              "title": "rejects: action timeout",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 1079,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:26:54.494Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-ba8f94e7733cd4a34f0b",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 52,
+              "column": 3
+            },
+            {
+              "title": "rejects: wrong value only in the check's custom message",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 1581,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:26:55.587Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-004d59e08e95dd3f1395",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 62,
+              "column": 3
+            },
+            {
+              "title": "rejects: wrong value only in the check's expected value",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 1583,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:26:55.706Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-183fadfea74c75c75637",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 68,
+              "column": 3
+            },
+            {
+              "title": "rejects: assertion without a received value (expect.poll + toContain)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 494,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:26:55.928Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-041783f830813eeeb108",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 73,
+              "column": 3
+            },
+            {
+              "title": "J5 rejects: empty received order list",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1631,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:26:55.956Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-a664bd66a9f4a1cd6f31",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 81,
+              "column": 3
+            },
+            {
+              "title": "J5 rejects: received list without the control order",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1617,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:26:56.446Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-7228670617722651257a",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 87,
+              "column": 3
+            },
+            {
+              "title": "J5 rejects: received list still contains the target order",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 1616,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:26:57.180Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-f1891cb769f208e16a69",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 94,
+              "column": 3
+            },
+            {
+              "title": "J5 accepts: received list has the control order and not the target",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 1623,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:26:57.302Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-d8f249aac166a92d307a",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 104,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "auth.setup.ts",
+      "file": "auth.setup.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "log in one seeded customer per worker",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "setup",
+              "projectName": "setup",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5491,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T17:26:58.030Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "17e3fe6f4d9d8bd79c6b-a96f40b3745482b72d14",
+          "file": "auth.setup.ts",
+          "line": 34,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "journeys/01-signup.spec.ts",
+      "file": "journeys/01-signup.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Journey 1: sign-up",
+          "file": "journeys/01-signup.spec.ts",
+          "line": 23,
+          "column": 6,
+          "specs": [
+            {
+              "title": "a new visitor signs up and lands on their account page",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "journeys",
+                  "projectName": "journeys",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3193,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:27:04.383Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "278e1333d7186db2a6e3-0c439c278da2fdb1b97a",
+              "file": "journeys/01-signup.spec.ts",
+              "line": 24,
+              "column": 3
+            },
+            {
+              "title": "twin: a served wrong first name makes expectSignedIn reject",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "journeys",
+                  "projectName": "journeys",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 8331,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:27:04.453Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "twin-proof.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJ0ZXN0IjogIkpvdXJuZXkgMTogc2lnbi11cCA+IHR3aW46IGEgc2VydmVkIHdyb25nIGZpcnN0IG5hbWUgbWFrZXMgZXhwZWN0U2lnbmVkSW4gcmVqZWN0IiwKICAicmVwZWF0RWFjaEluZGV4IjogMCwKICAiam91cm5leSI6ICIwMS1zaWdudXAiLAogICJjaGVjayI6ICJleHBlY3RTaWduZWRJbihwYWdlLCB7IGZpcnN0TmFtZTogJ0FkYScsIGVtYWlsIH0pIiwKICAiZmF1bHQiOiB7CiAgICAiY3VzdG9tZXJFbWFpbCI6ICJzaWdudXAtdHdpbi1teGh0eGlseS1rNTNyYWJAcHJvb2Zza2lmZi50ZXN0IiwKICAgICJwYXRoIjogImN1c3RvbWVyLmZpcnN0X25hbWUiLAogICAgInZhbHVlIjogIk1hbGxvcnkiLAogICAgInVybEluY2x1ZGVzIjogIi9zdG9yZS9jdXN0b21lcnMvbWUiLAogICAgIm5vdGUiOiAiSjEgdHdpbiIKICB9LAogICJzZXJ2ZWQiOiB7CiAgICAiaWQiOiAiOTkyMWYwYTktMjE4ZC00MGMyLWJhNDQtZDJiMTAzNmM2YjQ3IiwKICAgICJzZXJ2ZWQiOiB0cnVlLAogICAgInNlcnZlZENvdW50IjogMSwKICAgICJmaXJzdFNlcnZlZCI6IHsKICAgICAgInJlcXVlc3QiOiAxNjgxLAogICAgICAibWV0aG9kIjogIkdFVCIsCiAgICAgICJ1cmwiOiAiL3N0b3JlL2N1c3RvbWVycy9tZSIsCiAgICAgICJhdCI6ICIyMDI2LTEyLTEwVDE3OjI3OjA2LjkzMFoiLAogICAgICAiYmVmb3JlIjogIkFkYSIsCiAgICAgICJhZnRlciI6ICJNYWxsb3J5IgogICAgfSwKICAgICJsYXN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDE2ODEsCiAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgInVybCI6ICIvc3RvcmUvY3VzdG9tZXJzL21lIiwKICAgICAgImF0IjogIjIwMjYtMTItMTBUMTc6Mjc6MDYuOTMwWiIsCiAgICAgICJiZWZvcmUiOiAiQWRhIiwKICAgICAgImFmdGVyIjogIk1hbGxvcnkiCiAgICB9LAogICAgInJlcXVlc3RzIjogWwogICAgICB7CiAgICAgICAgInJlcXVlc3QiOiAxNjgxLAogICAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgICAidXJsIjogIi9zdG9yZS9jdXN0b21lcnMvbWUiLAogICAgICAgICJhdCI6ICIyMDI2LTEyLTEwVDE3OjI3OjA2LjkzMFoiLAogICAgICAgICJiZWZvcmUiOiAiQWRhIiwKICAgICAgICAiYWZ0ZXIiOiAiTWFsbG9yeSIKICAgICAgfQogICAgXQogIH0sCiAgInJlY2VpdmVkIjogIkhlbGxvIE1hbGxvcnkiLAogICJyZWplY3Rpb24iOiAiZXhwZWN0KGxvY2F0b3IpLnRvSGF2ZVRleHQoZXhwZWN0ZWQpIGZhaWxlZFxuXG5Mb2NhdG9yOiAgZ2V0QnlUZXh0KC9eSGVsbG9cXGIvKS52aXNpYmxlKClcbkV4cGVjdGVkOiBcIkhlbGxvIEFkYVwiXG5SZWNlaXZlZDogXCJIZWxsbyBNYWxsb3J5XCJcblRpbWVvdXQ6ICA3MDAwbXNcblxuQ2FsbCBsb2c6XG4gIC0gRXhwZWN0IFwidG9IYXZlVGV4dFwiIGdldEJ5VGV4dCgvXkhlbGxvXFxiLykudmlzaWJsZSgpIHdpdGggdGltZW91dCA3MDAwbXNcbiAgLSB3YWl0aW5nIGZvciBnZXRCeVRleHQoL15IZWxsb1xcYi8pLnZpc2libGUoKVxuICAgIDExIMOXIGxvY2F0b3IgcmVzb2x2ZWQgdG8gPHNwYW4gZGF0YS12YWx1ZT1cIk1hbGxvcnlcIiBkYXRhLXRlc3RpZD1cIndlbGNvbWUtbWVzc2FnZVwiPkhlbGxvIE1hbGxvcnk8L3NwYW4+XG4gICAgICAgLSB1bmV4cGVjdGVkIHZhbHVlIFwiSGVsbG8gTWFsbG9yeVwiXG4iCn0="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "278e1333d7186db2a6e3-e6a36c9cc547dfb84890",
+              "file": "journeys/01-signup.spec.ts",
+              "line": 31,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "journeys/02-find-and-add.spec.ts",
+      "file": "journeys/02-find-and-add.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Journey 2: find the product and add it to the cart",
+          "file": "journeys/02-find-and-add.spec.ts",
+          "line": 8,
+          "column": 6,
+          "specs": [
+            {
+              "title": "search finds the notebook; adding it puts one $100.00 line in the cart",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "journeys",
+                  "projectName": "journeys",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 4671,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:27:04.419Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/runner/work/demo-store/demo-store/test-results/artifacts/journeys-02-find-and-add-J-4be16-one-100-00-line-in-the-cart-journeys/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f1dd5e75e953a083e6a3-51c176101d3914616671",
+              "file": "journeys/02-find-and-add.spec.ts",
+              "line": 9,
+              "column": 3
+            },
+            {
+              "title": "twin: a served wrong line total ($99.00) makes expectProductInCart reject",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "journeys",
+                  "projectName": "journeys",
+                  "results": [
+                    {
+                      "workerIndex": 8,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 12807,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:27:04.451Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "twin-proof.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJ0ZXN0IjogIkpvdXJuZXkgMjogZmluZCB0aGUgcHJvZHVjdCBhbmQgYWRkIGl0IHRvIHRoZSBjYXJ0ID4gdHdpbjogYSBzZXJ2ZWQgd3JvbmcgbGluZSB0b3RhbCAoJDk5LjAwKSBtYWtlcyBleHBlY3RQcm9kdWN0SW5DYXJ0IHJlamVjdCIsCiAgInJlcGVhdEVhY2hJbmRleCI6IDAsCiAgImpvdXJuZXkiOiAiMDItZmluZC1hbmQtYWRkIiwKICAiY2hlY2siOiAiZXhwZWN0UHJvZHVjdEluQ2FydChwYWdlLCB7IHRpdGxlLCBsaW5lVG90YWw6ICckMTAwLjAwJyB9KSIsCiAgImZhdWx0IjogewogICAgImNhcnRJZCI6ICJjYXJ0XzAxTTlHRlg1RUpWTVJIMzRBWUVTRVA1NDJFIiwKICAgICJwYXRoIjogImNhcnQuaXRlbXMuMC50b3RhbCIsCiAgICAidmFsdWUiOiA5OSwKICAgICJub3RlIjogIkoyIHR3aW4iCiAgfSwKICAiY2hlY2tlZFJlbmRlckZyb20iOiB7CiAgICAicmVxdWVzdCI6IDE2OTMsCiAgICAibWV0aG9kIjogIkdFVCIsCiAgICAidXJsIjogIi9zdG9yZS9jYXJ0cy9jYXJ0XzAxTTlHRlg1RUpWTVJIMzRBWUVTRVA1NDJFIiwKICAgICJhdCI6ICIyMDI2LTEyLTEwVDE3OjI3OjA5LjU1OVoiLAogICAgImJlZm9yZSI6IDEwMCwKICAgICJhZnRlciI6IDk5CiAgfSwKICAiY2hlY2tlZFJlbmRlck5vdGUiOiAiVGhlIGNoZWNrZWQgcGFnZSB3YXMgcmVuZGVyZWQgZnJvbSB0aGUgbGFzdCBhbHRlcmVkIGNhcnQgcmVzcG9uc2Ugc2VydmVkIGJlZm9yZSB0aGUgY2hlY2sgKGFmdGVyIHRoZSBxdWFudGl0eSByZXNldCB0byAxOiBsaW5lIHRvdGFsIGJlZm9yZSAxMDAgLT4gYWZ0ZXIgOTkpLiBmaXJzdFNlcnZlZCAoYmVmb3JlIDIwMCkgaXMgZnJvbSB0aGUgcXVhbnRpdHktMiBzdGVwLiIsCiAgInJlY2VpdmVkIjogIiQxMDAuMDAkOTkuMDAiLAogICJyZWNlaXZlZE5vdGUiOiAiU3RydWNrLXRocm91Z2ggb3JpZ2luYWxfdG90YWwgKCQxMDAuMDApIGZvbGxvd2VkIGJ5IHRoZSBzZXJ2ZWQgbGluZSB0b3RhbCAoJDk5LjAwKTsgdXBzdHJlYW0gTGluZUl0ZW1QcmljZSByZW5kZXJzIGJvdGggd2hlbiB0b3RhbCA8IG9yaWdpbmFsX3RvdGFsLiIsCiAgInNlcnZlZCI6IHsKICAgICJpZCI6ICJjMTFlMWI5Ni0yNmRjLTRhMWYtYjRmNC04YjIyMjY2MTY4NTkiLAogICAgInNlcnZlZCI6IHRydWUsCiAgICAic2VydmVkQ291bnQiOiAyLAogICAgImZpcnN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDE2OTEsCiAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgInVybCI6ICIvc3RvcmUvY2FydHMvY2FydF8wMU05R0ZYNUVKVk1SSDM0QVlFU0VQNTQyRSIsCiAgICAgICJhdCI6ICIyMDI2LTEyLTEwVDE3OjI3OjA5LjE4OVoiLAogICAgICAiYmVmb3JlIjogMjAwLAogICAgICAiYWZ0ZXIiOiA5OQogICAgfSwKICAgICJsYXN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDE2OTMsCiAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgInVybCI6ICIvc3RvcmUvY2FydHMvY2FydF8wMU05R0ZYNUVKVk1SSDM0QVlFU0VQNTQyRSIsCiAgICAgICJhdCI6ICIyMDI2LTEyLTEwVDE3OjI3OjA5LjU1OVoiLAogICAgICAiYmVmb3JlIjogMTAwLAogICAgICAiYWZ0ZXIiOiA5OQogICAgfSwKICAgICJyZXF1ZXN0cyI6IFsKICAgICAgewogICAgICAgICJyZXF1ZXN0IjogMTY5MSwKICAgICAgICAibWV0aG9kIjogIkdFVCIsCiAgICAgICAgInVybCI6ICIvc3RvcmUvY2FydHMvY2FydF8wMU05R0ZYNUVKVk1SSDM0QVlFU0VQNTQyRSIsCiAgICAgICAgImF0IjogIjIwMjYtMTItMTBUMTc6Mjc6MDkuMTg5WiIsCiAgICAgICAgImJlZm9yZSI6IDIwMCwKICAgICAgICAiYWZ0ZXIiOiA5OQogICAgICB9LAogICAgICB7CiAgICAgICAgInJlcXVlc3QiOiAxNjkzLAogICAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgICAidXJsIjogIi9zdG9yZS9jYXJ0cy9jYXJ0XzAxTTlHRlg1RUpWTVJIMzRBWUVTRVA1NDJFIiwKICAgICAgICAiYXQiOiAiMjAyNi0xMi0xMFQxNzoyNzowOS41NTlaIiwKICAgICAgICAiYmVmb3JlIjogMTAwLAogICAgICAgICJhZnRlciI6IDk5CiAgICAgIH0KICAgIF0KICB9LAogICJyZWplY3Rpb24iOiAiZXhwZWN0KGxvY2F0b3IpLnRvSGF2ZVRleHQoZXhwZWN0ZWQpIGZhaWxlZFxuXG5Mb2NhdG9yOiAgZ2V0QnlSb2xlKCdyb3cnLCB7IG5hbWU6IC9eUHJvb2ZTa2lmZiBGaWVsZCBOb3RlYm9va1xcYi8gfSkuZ2V0QnlSb2xlKCdjZWxsJykubGFzdCgpXG5FeHBlY3RlZDogXCIkMTAwLjAwXCJcblJlY2VpdmVkOiBcIiQxMDAuMDAkOTkuMDBcIlxuVGltZW91dDogIDcwMDBtc1xuXG5DYWxsIGxvZzpcbiAgLSBFeHBlY3QgXCJ0b0hhdmVUZXh0XCIgZ2V0QnlSb2xlKCdyb3cnLCB7IG5hbWU6IC9eUHJvb2ZTa2lmZiBGaWVsZCBOb3RlYm9va1xcYi8gfSkuZ2V0QnlSb2xlKCdjZWxsJykubGFzdCgpIHdpdGggdGltZW91dCA3MDAwbXNcbiAgLSB3YWl0aW5nIGZvciBnZXRCeVJvbGUoJ3JvdycsIHsgbmFtZTogL15Qcm9vZlNraWZmIEZpZWxkIE5vdGVib29rXFxiLyB9KS5nZXRCeVJvbGUoJ2NlbGwnKS5sYXN0KClcbiAgICAxNyDDlyBsb2NhdG9yIHJlc29sdmVkIHRvIDx0ZCBjbGFzcz1cInAtNCBhbGlnbi1taWRkbGUgWyY6aGFzKFtyb2xlPWNoZWNrYm94XSldOnByLTAgIXByLTBcIj7igKY8L3RkPlxuICAgICAgIC0gdW5leHBlY3RlZCB2YWx1ZSBcIiQxMDAuMDAkOTkuMDBcIlxuIgp9"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/runner/work/demo-store/demo-store/test-results/artifacts/journeys-02-find-and-add-J-7cfed--expectProductInCart-reject-journeys/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f1dd5e75e953a083e6a3-fe5c3ce27a9bd5250452",
+              "file": "journeys/02-find-and-add.spec.ts",
+              "line": 16,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "journeys/03-checkout.spec.ts",
+      "file": "journeys/03-checkout.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Journey 3: checkout with the manual test payment",
+          "file": "journeys/03-checkout.spec.ts",
+          "line": 8,
+          "column": 6,
+          "specs": [
+            {
+              "title": "a signed-in customer checks out and sees the order confirmation for $100.00",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "journeys",
+                  "projectName": "journeys",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8014,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:27:08.718Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/runner/work/demo-store/demo-store/test-results/artifacts/journeys-03-checkout-Journ-bc376-der-confirmation-for-100-00-journeys/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1201ae09560c0fb0b76e-d2b5f61a78b66443a7e0",
+              "file": "journeys/03-checkout.spec.ts",
+              "line": 9,
+              "column": 3
+            },
+            {
+              "title": "twin: a served wrong order total ($99.00) makes expectOrderConfirmed reject",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "journeys",
+                  "projectName": "journeys",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 14719,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:27:09.868Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "twin-proof.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJ0ZXN0IjogIkpvdXJuZXkgMzogY2hlY2tvdXQgd2l0aCB0aGUgbWFudWFsIHRlc3QgcGF5bWVudCA+IHR3aW46IGEgc2VydmVkIHdyb25nIG9yZGVyIHRvdGFsICgkOTkuMDApIG1ha2VzIGV4cGVjdE9yZGVyQ29uZmlybWVkIHJlamVjdCIsCiAgInJlcGVhdEVhY2hJbmRleCI6IDAsCiAgImpvdXJuZXkiOiAiMDMtY2hlY2tvdXQiLAogICJjaGVjayI6ICJleHBlY3RPcmRlckNvbmZpcm1lZChwYWdlLCB7IHRvdGFsOiAnJDEwMC4wMCcgfSkiLAogICJmYXVsdCI6IHsKICAgICJjdXN0b21lcklkIjogImN1c18wMU05R0ZKUFYxQzg1NFJWQktZUzdIVk5ITiIsCiAgICAicGF0aCI6ICJvcmRlci50b3RhbCIsCiAgICAidmFsdWUiOiA5OSwKICAgICJtZXRob2QiOiAiR0VUIiwKICAgICJ1cmxJbmNsdWRlcyI6ICIvc3RvcmUvb3JkZXJzLyIsCiAgICAibm90ZSI6ICJKMyB0d2luIgogIH0sCiAgInNlcnZlZCI6IHsKICAgICJpZCI6ICIzNzRkZmFkNy0yNTE2LTQ4MDAtYmZhMS0yODk1MTRlNmY4ZWUiLAogICAgInNlcnZlZCI6IHRydWUsCiAgICAic2VydmVkQ291bnQiOiAxLAogICAgImZpcnN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDE3MzQsCiAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgInVybCI6ICIvc3RvcmUvb3JkZXJzL29yZGVyXzAxTTlHRlhFS1JIOUNDQVBORzdKS0EwM0cxIiwKICAgICAgImF0IjogIjIwMjYtMTItMTBUMTc6Mjc6MTYuNTgwWiIsCiAgICAgICJiZWZvcmUiOiAxMDAsCiAgICAgICJhZnRlciI6IDk5CiAgICB9LAogICAgImxhc3RTZXJ2ZWQiOiB7CiAgICAgICJyZXF1ZXN0IjogMTczNCwKICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAidXJsIjogIi9zdG9yZS9vcmRlcnMvb3JkZXJfMDFNOUdGWEVLUkg5Q0NBUE5HN0pLQTAzRzEiLAogICAgICAiYXQiOiAiMjAyNi0xMi0xMFQxNzoyNzoxNi41ODBaIiwKICAgICAgImJlZm9yZSI6IDEwMCwKICAgICAgImFmdGVyIjogOTkKICAgIH0sCiAgICAicmVxdWVzdHMiOiBbCiAgICAgIHsKICAgICAgICAicmVxdWVzdCI6IDE3MzQsCiAgICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAgICJ1cmwiOiAiL3N0b3JlL29yZGVycy9vcmRlcl8wMU05R0ZYRUtSSDlDQ0FQTkc3SktBMDNHMSIsCiAgICAgICAgImF0IjogIjIwMjYtMTItMTBUMTc6Mjc6MTYuNTgwWiIsCiAgICAgICAgImJlZm9yZSI6IDEwMCwKICAgICAgICAiYWZ0ZXIiOiA5OQogICAgICB9CiAgICBdCiAgfSwKICAicmVjZWl2ZWQiOiAiVG90YWwkOTkuMDAiLAogICJyZWplY3Rpb24iOiAiZXhwZWN0KGxvY2F0b3IpLnRvSGF2ZVRleHQoZXhwZWN0ZWQpIGZhaWxlZFxuXG5Mb2NhdG9yOiBnZXRCeVRleHQoL15Ub3RhbFxccypcXCRbXFxkLF0rXFwuXFxkXFxkJC8pLnZpc2libGUoKVxuRXhwZWN0ZWQgcGF0dGVybjogL15Ub3RhbFxccypcXCQxMDBcXC4wMCQvXG5SZWNlaXZlZCBzdHJpbmc6ICBcIlRvdGFsJDk5LjAwXCJcblRpbWVvdXQ6IDcwMDBtc1xuXG5DYWxsIGxvZzpcbiAgLSBFeHBlY3QgXCJ0b0hhdmVUZXh0XCIgZ2V0QnlUZXh0KC9eVG90YWxcXHMqXFwkW1xcZCxdK1xcLlxcZFxcZCQvKS52aXNpYmxlKCkgd2l0aCB0aW1lb3V0IDcwMDBtc1xuICAtIHdhaXRpbmcgZm9yIGdldEJ5VGV4dCgvXlRvdGFsXFxzKlxcJFtcXGQsXStcXC5cXGRcXGQkLykudmlzaWJsZSgpXG4gICAgMTggw5cgbG9jYXRvciByZXNvbHZlZCB0byA8ZGl2IGNsYXNzPVwiZmxleCBpdGVtcy1jZW50ZXIganVzdGlmeS1iZXR3ZWVuIHRleHQtdWktZmctYmFzZSBtYi0yIHR4dC1tZWRpdW0gXCI+4oCmPC9kaXY+XG4gICAgICAgLSB1bmV4cGVjdGVkIHZhbHVlIFwiVG90YWwkOTkuMDBcIlxuIgp9"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/runner/work/demo-store/demo-store/test-results/artifacts/journeys-03-checkout-Journ-9e43d-expectOrderConfirmed-reject-journeys/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1201ae09560c0fb0b76e-2bee0a5c94cf9245e88f",
+              "file": "journeys/03-checkout.spec.ts",
+              "line": 18,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "journeys/04-discount.spec.ts",
+      "file": "journeys/04-discount.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Journey 4: discount code SAVE10",
+          "file": "journeys/04-discount.spec.ts",
+          "line": 8,
+          "column": 6,
+          "specs": [
+            {
+              "title": "SAVE10 takes $10 off the $100.00 product: total shows $90.00",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "journeys",
+                  "projectName": "journeys",
+                  "results": [
+                    {
+                      "workerIndex": 10,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 3804,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:27:13.846Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/runner/work/demo-store/demo-store/test-results/artifacts/journeys-04-discount-Journ-caf32-0-product-total-shows-90-00-journeys/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "303a557ffcb14e034bd9-00a67b5d0be04e9e53ed",
+              "file": "journeys/04-discount.spec.ts",
+              "line": 9,
+              "column": 3
+            },
+            {
+              "title": "twin: a served wrong total ($99.00) makes expectOrderTotal reject",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "journeys",
+                  "projectName": "journeys",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11622,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:27:17.543Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "twin-proof.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJ0ZXN0IjogIkpvdXJuZXkgNDogZGlzY291bnQgY29kZSBTQVZFMTAgPiB0d2luOiBhIHNlcnZlZCB3cm9uZyB0b3RhbCAoJDk5LjAwKSBtYWtlcyBleHBlY3RPcmRlclRvdGFsIHJlamVjdCIsCiAgInJlcGVhdEVhY2hJbmRleCI6IDAsCiAgImpvdXJuZXkiOiAiMDQtZGlzY291bnQiLAogICJjaGVjayI6ICJleHBlY3RPcmRlclRvdGFsKHBhZ2UsICckOTAuMDAnKSIsCiAgImZhdWx0IjogewogICAgImNhcnRJZCI6ICJjYXJ0XzAxTTlHRlhIMDVTQ0I4M1BROVJONzdOMk4yIiwKICAgICJwYXRoIjogImNhcnQudG90YWwiLAogICAgInZhbHVlIjogOTksCiAgICAibm90ZSI6ICJKNCB0d2luIgogIH0sCiAgInNlcnZlZCI6IHsKICAgICJpZCI6ICIwZmFiYTRiMC01NzI4LTQxZTMtODgwZC0wOTVhNjhjNTUzZjIiLAogICAgInNlcnZlZCI6IHRydWUsCiAgICAic2VydmVkQ291bnQiOiAyLAogICAgImZpcnN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDE3NDgsCiAgICAgICJtZXRob2QiOiAiUE9TVCIsCiAgICAgICJ1cmwiOiAiL3N0b3JlL2NhcnRzL2NhcnRfMDFNOUdGWEgwNVNDQjgzUFE5Uk43N04yTjIiLAogICAgICAiYXQiOiAiMjAyNi0xMi0xMFQxNzoyNzoyMC44MThaIiwKICAgICAgImJlZm9yZSI6IDkwLAogICAgICAiYWZ0ZXIiOiA5OQogICAgfSwKICAgICJsYXN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDE3NTEsCiAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgInVybCI6ICIvc3RvcmUvY2FydHMvY2FydF8wMU05R0ZYSDA1U0NCODNQUTlSTjc3TjJOMiIsCiAgICAgICJhdCI6ICIyMDI2LTEyLTEwVDE3OjI3OjIwLjg5N1oiLAogICAgICAiYmVmb3JlIjogOTAsCiAgICAgICJhZnRlciI6IDk5CiAgICB9LAogICAgInJlcXVlc3RzIjogWwogICAgICB7CiAgICAgICAgInJlcXVlc3QiOiAxNzQ4LAogICAgICAgICJtZXRob2QiOiAiUE9TVCIsCiAgICAgICAgInVybCI6ICIvc3RvcmUvY2FydHMvY2FydF8wMU05R0ZYSDA1U0NCODNQUTlSTjc3TjJOMiIsCiAgICAgICAgImF0IjogIjIwMjYtMTItMTBUMTc6Mjc6MjAuODE4WiIsCiAgICAgICAgImJlZm9yZSI6IDkwLAogICAgICAgICJhZnRlciI6IDk5CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAicmVxdWVzdCI6IDE3NTEsCiAgICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAgICJ1cmwiOiAiL3N0b3JlL2NhcnRzL2NhcnRfMDFNOUdGWEgwNVNDQjgzUFE5Uk43N04yTjIiLAogICAgICAgICJhdCI6ICIyMDI2LTEyLTEwVDE3OjI3OjIwLjg5N1oiLAogICAgICAgICJiZWZvcmUiOiA5MCwKICAgICAgICAiYWZ0ZXIiOiA5OQogICAgICB9CiAgICBdCiAgfSwKICAicmVjZWl2ZWQiOiAiVG90YWwkOTkuMDAiLAogICJyZWplY3Rpb24iOiAiZXhwZWN0KGxvY2F0b3IpLnRvSGF2ZVRleHQoZXhwZWN0ZWQpIGZhaWxlZFxuXG5Mb2NhdG9yOiBnZXRCeVRleHQoL15Ub3RhbFxccypcXCRbXFxkLF0rXFwuXFxkXFxkJC8pLnZpc2libGUoKVxuRXhwZWN0ZWQgcGF0dGVybjogL15Ub3RhbFxccypcXCQ5MFxcLjAwJC9cblJlY2VpdmVkIHN0cmluZzogIFwiVG90YWwkOTkuMDBcIlxuVGltZW91dDogNzAwMG1zXG5cbkNhbGwgbG9nOlxuICAtIEV4cGVjdCBcInRvSGF2ZVRleHRcIiBnZXRCeVRleHQoL15Ub3RhbFxccypcXCRbXFxkLF0rXFwuXFxkXFxkJC8pLnZpc2libGUoKSB3aXRoIHRpbWVvdXQgNzAwMG1zXG4gIC0gd2FpdGluZyBmb3IgZ2V0QnlUZXh0KC9eVG90YWxcXHMqXFwkW1xcZCxdK1xcLlxcZFxcZCQvKS52aXNpYmxlKClcbiAgICAxOCDDlyBsb2NhdG9yIHJlc29sdmVkIHRvIDxkaXYgY2xhc3M9XCJmbGV4IGl0ZW1zLWNlbnRlciBqdXN0aWZ5LWJldHdlZW4gdGV4dC11aS1mZy1iYXNlIG1iLTIgdHh0LW1lZGl1bSBcIj7igKY8L2Rpdj5cbiAgICAgICAtIHVuZXhwZWN0ZWQgdmFsdWUgXCJUb3RhbCQ5OS4wMFwiXG4iCn0="
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/runner/work/demo-store/demo-store/test-results/artifacts/journeys-04-discount-Journ-b3295-kes-expectOrderTotal-reject-journeys/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "303a557ffcb14e034bd9-4e9e8fd7c78fd4d13f33",
+              "file": "journeys/04-discount.spec.ts",
+              "line": 18,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "journeys/05-order-history.spec.ts",
+      "file": "journeys/05-order-history.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Journey 5: order history shows the placed order",
+          "file": "journeys/05-order-history.spec.ts",
+          "line": 18,
+          "column": 6,
+          "specs": [
+            {
+              "title": "the order just placed appears in Account > Orders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "journeys",
+                  "projectName": "journeys",
+                  "results": [
+                    {
+                      "workerIndex": 8,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 9261,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:27:17.973Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/runner/work/demo-store/demo-store/test-results/artifacts/journeys-05-order-history--a1b2f-d-appears-in-Account-Orders-journeys/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1bebfd391b98af248799-1ca4e6f4f5c584ee91f2",
+              "file": "journeys/05-order-history.spec.ts",
+              "line": 19,
+              "column": 3
+            },
+            {
+              "title": "twin: an order list that drops the new order (control order still listed) makes expectOrderInHistory reject",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "journeys",
+                  "projectName": "journeys",
+                  "results": [
+                    {
+                      "workerIndex": 10,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 24299,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:27:18.318Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "twin-proof.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJ0ZXN0IjogIkpvdXJuZXkgNTogb3JkZXIgaGlzdG9yeSBzaG93cyB0aGUgcGxhY2VkIG9yZGVyID4gdHdpbjogYW4gb3JkZXIgbGlzdCB0aGF0IGRyb3BzIHRoZSBuZXcgb3JkZXIgKGNvbnRyb2wgb3JkZXIgc3RpbGwgbGlzdGVkKSBtYWtlcyBleHBlY3RPcmRlckluSGlzdG9yeSByZWplY3QiLAogICJyZXBlYXRFYWNoSW5kZXgiOiAwLAogICJqb3VybmV5IjogIjA1LW9yZGVyLWhpc3RvcnkiLAogICJjaGVjayI6ICJleHBlY3RPcmRlckluSGlzdG9yeShwYWdlLCA3NikiLAogICJjb250cm9sT3JkZXIiOiAiIzc0IiwKICAidGFyZ2V0T3JkZXIiOiAiIzc2IiwKICAiZmF1bHQiOiB7CiAgICAiY3VzdG9tZXJJZCI6ICJjdXNfMDFNOUdGSk5GVjk2VlhGRkhHVldYWUFBUFgiLAogICAgInBhdGgiOiAib3JkZXJzIiwKICAgICJyZW1vdmVXaGVyZSI6IHsKICAgICAgImRpc3BsYXlfaWQiOiA3NgogICAgfSwKICAgICJtZXRob2QiOiAiR0VUIiwKICAgICJ1cmxJbmNsdWRlcyI6ICIvc3RvcmUvb3JkZXJzIiwKICAgICJub3RlIjogIko1IHR3aW4iCiAgfSwKICAic2VydmVkIjogewogICAgImlkIjogIjc1YTVmYjZhLTFkZDYtNDVhNi1hZWI0LWJiMDkxOWU5ZDJmMyIsCiAgICAic2VydmVkIjogdHJ1ZSwKICAgICJzZXJ2ZWRDb3VudCI6IDEsCiAgICAiZmlyc3RTZXJ2ZWQiOiB7CiAgICAgICJyZXF1ZXN0IjogMTgyMywKICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAidXJsIjogIi9zdG9yZS9vcmRlcnMiLAogICAgICAiYXQiOiAiMjAyNi0xMi0xMFQxNzoyNzozNC42OTdaIiwKICAgICAgImJlZm9yZSI6ICIxMCBlbGVtZW50KHMpIiwKICAgICAgImFmdGVyIjogIjkgZWxlbWVudChzKSIKICAgIH0sCiAgICAibGFzdFNlcnZlZCI6IHsKICAgICAgInJlcXVlc3QiOiAxODIzLAogICAgICAibWV0aG9kIjogIkdFVCIsCiAgICAgICJ1cmwiOiAiL3N0b3JlL29yZGVycyIsCiAgICAgICJhdCI6ICIyMDI2LTEyLTEwVDE3OjI3OjM0LjY5N1oiLAogICAgICAiYmVmb3JlIjogIjEwIGVsZW1lbnQocykiLAogICAgICAiYWZ0ZXIiOiAiOSBlbGVtZW50KHMpIgogICAgfSwKICAgICJyZXF1ZXN0cyI6IFsKICAgICAgewogICAgICAgICJyZXF1ZXN0IjogMTgyMywKICAgICAgICAibWV0aG9kIjogIkdFVCIsCiAgICAgICAgInVybCI6ICIvc3RvcmUvb3JkZXJzIiwKICAgICAgICAiYXQiOiAiMjAyNi0xMi0xMFQxNzoyNzozNC42OTdaIiwKICAgICAgICAiYmVmb3JlIjogIjEwIGVsZW1lbnQocykiLAogICAgICAgICJhZnRlciI6ICI5IGVsZW1lbnQocykiCiAgICAgIH0KICAgIF0KICB9LAogICJyZWNlaXZlZCI6IFsKICAgICIjNzQiLAogICAgIiM2MyIsCiAgICAiIzU4IiwKICAgICIjNTQiLAogICAgIiM1MyIsCiAgICAiIzUwIiwKICAgICIjNDgiLAogICAgIiM0NiIsCiAgICAiIzM1IgogIF0sCiAgInJlamVjdGlvbiI6ICJleHBlY3QobG9jYXRvcikudG9Db250YWluVGV4dChleHBlY3RlZCkgZmFpbGVkXG5cbkxvY2F0b3I6IGdldEJ5VGV4dCgvXiNcXGQrJC8pXG5UaW1lb3V0OiA3MDAwbXNcbi0gRXhwZWN0ZWQgIC0gMVxuKyBSZWNlaXZlZCAgKyA5XG5cbiAgQXJyYXkgW1xuLSAgIC9eIzc2JC8sXG4rICAgXCIjNzRcIixcbisgICBcIiM2M1wiLFxuKyAgIFwiIzU4XCIsXG4rICAgXCIjNTRcIixcbisgICBcIiM1M1wiLFxuKyAgIFwiIzUwXCIsXG4rICAgXCIjNDhcIixcbisgICBcIiM0NlwiLFxuKyAgIFwiIzM1XCIsXG4gIF1cblxuQ2FsbCBsb2c6XG4gIC0gRXhwZWN0IFwidG9Db250YWluVGV4dFwiIGdldEJ5VGV4dCgvXiNcXGQrJC8pIHdpdGggdGltZW91dCA3MDAwbXNcbiAgLSB3YWl0aW5nIGZvciBnZXRCeVRleHQoL14jXFxkKyQvKVxuICAgIDE4IMOXIGxvY2F0b3IgcmVzb2x2ZWQgdG8gOSBlbGVtZW50c1xuIgp9"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/runner/work/demo-store/demo-store/test-results/artifacts/journeys-05-order-history--c6e1f-expectOrderInHistory-reject-journeys/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1bebfd391b98af248799-c7b2de54d17b3c161ff1",
+              "file": "journeys/05-order-history.spec.ts",
+              "line": 26,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "journeys/06-checkout-step-criteria.spec.ts",
+      "file": "journeys/06-checkout-step-criteria.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Job 645: checkout journey with per-step criteria",
+          "file": "journeys/06-checkout-step-criteria.spec.ts",
+          "line": 36,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AC1-AC8: cart to test-payment confirmation to saved order, with AC9 empty-address exception",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "journeys",
+                  "projectName": "journeys",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 10085,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:27:25.069Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "step-timings.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJvcmRlck51bWJlciI6IDc1LAogICJ0b3RhbF9tcyI6IDkzMTQsCiAgInN0ZXBzIjogWwogICAgewogICAgICAiYWMiOiAiQUMxIiwKICAgICAgInN0ZXAiOiAiZmluZCBwcm9kdWN0IGFuZCBhZGQgdG8gY2FydCIsCiAgICAgICJtcyI6IDI4NTYKICAgIH0sCiAgICB7CiAgICAgICJhYyI6ICJBQzIiLAogICAgICAic3RlcCI6ICJnbyB0byBjaGVja291dCIsCiAgICAgICJtcyI6IDU0NwogICAgfSwKICAgIHsKICAgICAgImFjIjogIkFDOSIsCiAgICAgICJzdGVwIjogImVtcHR5IGFkZHJlc3MgaXMgcmVmdXNlZCIsCiAgICAgICJtcyI6IDE1MgogICAgfSwKICAgIHsKICAgICAgImFjIjogIkFDMyIsCiAgICAgICJzdGVwIjogInZhbGlkIGFkZHJlc3MgdG8gZGVsaXZlcnkiLAogICAgICAibXMiOiAxOTYxCiAgICB9LAogICAgewogICAgICAiYWMiOiAiQUM0IiwKICAgICAgInN0ZXAiOiAiY2hvb3NlIGZyZWUgc2hpcHBpbmciLAogICAgICAibXMiOiAxMjA4CiAgICB9LAogICAgewogICAgICAiYWMiOiAiQUM1IiwKICAgICAgInN0ZXAiOiAiY2hvb3NlIG1hbnVhbCB0ZXN0IHBheW1lbnQiLAogICAgICAibXMiOiA0ODYKICAgIH0sCiAgICB7CiAgICAgICJhYyI6ICJBQzYiLAogICAgICAic3RlcCI6ICJwbGFjZSBvcmRlciIsCiAgICAgICJtcyI6IDQ0MAogICAgfSwKICAgIHsKICAgICAgImFjIjogIkFDOCIsCiAgICAgICJzdGVwIjogIm9yZGVyIHNhdmVkIGluIGFjY291bnQgaGlzdG9yeSIsCiAgICAgICJtcyI6IDQ3MAogICAgfQogIF0KfQ=="
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/runner/work/demo-store/demo-store/test-results/artifacts/journeys-06-checkout-step--9379b-AC9-empty-address-exception-journeys/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "190a8facff2af34aea85-cbf74e3d3f2b55333d43",
+              "file": "journeys/06-checkout-step-criteria.spec.ts",
+              "line": 37,
+              "column": 3
+            },
+            {
+              "title": "twin (exception): a served wrong order total ($99.00) makes the confirmation check reject (AC7)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "journeys",
+                  "projectName": "journeys",
+                  "results": [
+                    {
+                      "workerIndex": 8,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 15281,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T17:27:28.193Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "twin-proof.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJ0ZXN0IjogIkpvYiA2NDU6IGNoZWNrb3V0IGpvdXJuZXkgd2l0aCBwZXItc3RlcCBjcml0ZXJpYSA+IHR3aW4gKGV4Y2VwdGlvbik6IGEgc2VydmVkIHdyb25nIG9yZGVyIHRvdGFsICgkOTkuMDApIG1ha2VzIHRoZSBjb25maXJtYXRpb24gY2hlY2sgcmVqZWN0IChBQzcpIiwKICAicmVwZWF0RWFjaEluZGV4IjogMCwKICAiam91cm5leSI6ICIwNi1jaGVja291dC1zdGVwLWNyaXRlcmlhIiwKICAiY2hlY2siOiAiZXhwZWN0T3JkZXJDb25maXJtZWQocGFnZSwgeyB0b3RhbDogJyQxMDAuMDAnIH0pIiwKICAiZmF1bHQiOiB7CiAgICAiY3VzdG9tZXJJZCI6ICJjdXNfMDFNOUdGSlI2MTlIRzYxOFg2MVFFVkQzOE0iLAogICAgInBhdGgiOiAib3JkZXIudG90YWwiLAogICAgInZhbHVlIjogOTksCiAgICAibWV0aG9kIjogIkdFVCIsCiAgICAidXJsSW5jbHVkZXMiOiAiL3N0b3JlL29yZGVycy8iLAogICAgIm5vdGUiOiAiSjY0NSB0d2luIgogIH0sCiAgInNlcnZlZCI6IHsKICAgICJpZCI6ICJjMzhmZTIxYi0zMDkzLTQ5ZjUtODJkYi05MDA0Mjg4YTIwZjQiLAogICAgInNlcnZlZCI6IHRydWUsCiAgICAic2VydmVkQ291bnQiOiAxLAogICAgImZpcnN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDE4MzAsCiAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgInVybCI6ICIvc3RvcmUvb3JkZXJzL29yZGVyXzAxTTlHRlkxREdaVlM2NzYyVkNDWFBUTUpOIiwKICAgICAgImF0IjogIjIwMjYtMTItMTBUMTc6Mjc6MzUuNzgzWiIsCiAgICAgICJiZWZvcmUiOiAxMDAsCiAgICAgICJhZnRlciI6IDk5CiAgICB9LAogICAgImxhc3RTZXJ2ZWQiOiB7CiAgICAgICJyZXF1ZXN0IjogMTgzMCwKICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAidXJsIjogIi9zdG9yZS9vcmRlcnMvb3JkZXJfMDFNOUdGWTFER1pWUzY3NjJWQ0NYUFRNSk4iLAogICAgICAiYXQiOiAiMjAyNi0xMi0xMFQxNzoyNzozNS43ODNaIiwKICAgICAgImJlZm9yZSI6IDEwMCwKICAgICAgImFmdGVyIjogOTkKICAgIH0sCiAgICAicmVxdWVzdHMiOiBbCiAgICAgIHsKICAgICAgICAicmVxdWVzdCI6IDE4MzAsCiAgICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAgICJ1cmwiOiAiL3N0b3JlL29yZGVycy9vcmRlcl8wMU05R0ZZMURHWlZTNjc2MlZDQ1hQVE1KTiIsCiAgICAgICAgImF0IjogIjIwMjYtMTItMTBUMTc6Mjc6MzUuNzgzWiIsCiAgICAgICAgImJlZm9yZSI6IDEwMCwKICAgICAgICAiYWZ0ZXIiOiA5OQogICAgICB9CiAgICBdCiAgfSwKICAicmVjZWl2ZWQiOiAiVG90YWwkOTkuMDAiLAogICJyZWplY3Rpb24iOiAiZXhwZWN0KGxvY2F0b3IpLnRvSGF2ZVRleHQoZXhwZWN0ZWQpIGZhaWxlZFxuXG5Mb2NhdG9yOiBnZXRCeVRleHQoL15Ub3RhbFxccypcXCRbXFxkLF0rXFwuXFxkXFxkJC8pLnZpc2libGUoKVxuRXhwZWN0ZWQgcGF0dGVybjogL15Ub3RhbFxccypcXCQxMDBcXC4wMCQvXG5SZWNlaXZlZCBzdHJpbmc6ICBcIlRvdGFsJDk5LjAwXCJcblRpbWVvdXQ6IDcwMDBtc1xuXG5DYWxsIGxvZzpcbiAgLSBFeHBlY3QgXCJ0b0hhdmVUZXh0XCIgZ2V0QnlUZXh0KC9eVG90YWxcXHMqXFwkW1xcZCxdK1xcLlxcZFxcZCQvKS52aXNpYmxlKCkgd2l0aCB0aW1lb3V0IDcwMDBtc1xuICAtIHdhaXRpbmcgZm9yIGdldEJ5VGV4dCgvXlRvdGFsXFxzKlxcJFtcXGQsXStcXC5cXGRcXGQkLykudmlzaWJsZSgpXG4gICAgMTggw5cgbG9jYXRvciByZXNvbHZlZCB0byA8ZGl2IGNsYXNzPVwiZmxleCBpdGVtcy1jZW50ZXIganVzdGlmeS1iZXR3ZWVuIHRleHQtdWktZmctYmFzZSBtYi0yIHR4dC1tZWRpdW0gXCI+4oCmPC9kaXY+XG4gICAgICAgLSB1bmV4cGVjdGVkIHZhbHVlIFwiVG90YWwkOTkuMDBcIlxuIgp9"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/runner/work/demo-store/demo-store/test-results/artifacts/journeys-06-checkout-step--2b8d4-firmation-check-reject-AC7--journeys/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "190a8facff2af34aea85-9a2fc3a46a225211a11e",
+              "file": "journeys/06-checkout-step-criteria.spec.ts",
+              "line": 110,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-10T17:26:52.935Z",
+    "duration": 50956.631,
+    "expected": 28,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

@@ -70,6 +70,14 @@ jobs:
           path: evidence/
           retention-days: 30
 
+      - name: Upload exact results.json (the file the run wrote, unsanitised copy not used)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-json
+          path: test-results/results.json
+          retention-days: 30
+
       - name: Stack logs on failure
         if: failure()
         run: tail -n 80 .run/*.log || true

@@ -1,0 +1,293 @@
+{
+  "_label": "REDACTED EXTRACT of results.json (SHA-256 c4f5591ae7c66a539671a8f4b5e69b650ee86a4b272917331c7f6ca17c0dd638), run 48602207116 attempt 1, test merge b316fe64777fae17800576d714cbf5d13ef72502. Removed: config, git metadata and diff, author/committer emails, runner paths, attachments, stdout/stderr. Not the original file; do not hash-compare against the artifact.",
+  "stats": {
+    "startTime": "2026-12-10T17:26:52.935Z",
+    "duration": 50956.631,
+    "expected": 28,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "tests": [
+    {
+      "file": "meta/route-announcer.spec.ts",
+      "title": "fixed expectOrderConfirmed passes with the announcer present",
+      "project": "meta",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 319
+    },
+    {
+      "file": "meta/route-announcer.spec.ts",
+      "title": "old substring locator throws a strict-mode violation on the same page",
+      "project": "meta",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 337
+    },
+    {
+      "file": "meta/twin-helper.spec.ts",
+      "title": "accepts: assertion error whose received value is the wrong value",
+      "project": "meta",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 1753
+    },
+    {
+      "file": "meta/twin-helper.spec.ts",
+      "title": "rejects: the check passes",
+      "project": "meta",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 346
+    },
+    {
+      "file": "meta/twin-helper.spec.ts",
+      "title": "rejects: received value is not the wrong value",
+      "project": "meta",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 1625
+    },
+    {
+      "file": "meta/twin-helper.spec.ts",
+      "title": "rejects: element missing",
+      "project": "meta",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 1628
+    },
+    {
+      "file": "meta/twin-helper.spec.ts",
+      "title": "rejects: navigation / non-assertion error",
+      "project": "meta",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 174
+    },
+    {
+      "file": "meta/twin-helper.spec.ts",
+      "title": "rejects: action timeout",
+      "project": "meta",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 1079
+    },
+    {
+      "file": "meta/twin-helper.spec.ts",
+      "title": "rejects: wrong value only in the check's custom message",
+      "project": "meta",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 1581
+    },
+    {
+      "file": "meta/twin-helper.spec.ts",
+      "title": "rejects: wrong value only in the check's expected value",
+      "project": "meta",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 1583
+    },
+    {
+      "file": "meta/twin-helper.spec.ts",
+      "title": "rejects: assertion without a received value (expect.poll + toContain)",
+      "project": "meta",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 494
+    },
+    {
+      "file": "meta/twin-helper.spec.ts",
+      "title": "J5 rejects: empty received order list",
+      "project": "meta",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 1631
+    },
+    {
+      "file": "meta/twin-helper.spec.ts",
+      "title": "J5 rejects: received list without the control order",
+      "project": "meta",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 1617
+    },
+    {
+      "file": "meta/twin-helper.spec.ts",
+      "title": "J5 rejects: received list still contains the target order",
+      "project": "meta",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 1616
+    },
+    {
+      "file": "meta/twin-helper.spec.ts",
+      "title": "J5 accepts: received list has the control order and not the target",
+      "project": "meta",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 1623
+    },
+    {
+      "file": "auth.setup.ts",
+      "title": "log in one seeded customer per worker",
+      "project": "setup",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 5491
+    },
+    {
+      "file": "journeys/01-signup.spec.ts",
+      "title": "a new visitor signs up and lands on their account page",
+      "project": "journeys",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 3193
+    },
+    {
+      "file": "journeys/01-signup.spec.ts",
+      "title": "twin: a served wrong first name makes expectSignedIn reject",
+      "project": "journeys",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 8331
+    },
+    {
+      "file": "journeys/02-find-and-add.spec.ts",
+      "title": "search finds the notebook; adding it puts one $100.00 line in the cart",
+      "project": "journeys",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 4671
+    },
+    {
+      "file": "journeys/02-find-and-add.spec.ts",
+      "title": "twin: a served wrong line total ($99.00) makes expectProductInCart reject",
+      "project": "journeys",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 12807
+    },
+    {
+      "file": "journeys/03-checkout.spec.ts",
+      "title": "a signed-in customer checks out and sees the order confirmation for $100.00",
+      "project": "journeys",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 8014
+    },
+    {
+      "file": "journeys/03-checkout.spec.ts",
+      "title": "twin: a served wrong order total ($99.00) makes expectOrderConfirmed reject",
+      "project": "journeys",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 14719
+    },
+    {
+      "file": "journeys/04-discount.spec.ts",
+      "title": "SAVE10 takes $10 off the $100.00 product: total shows $90.00",
+      "project": "journeys",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 3804
+    },
+    {
+      "file": "journeys/04-discount.spec.ts",
+      "title": "twin: a served wrong total ($99.00) makes expectOrderTotal reject",
+      "project": "journeys",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 11622
+    },
+    {
+      "file": "journeys/05-order-history.spec.ts",
+      "title": "the order just placed appears in Account > Orders",
+      "project": "journeys",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 9261
+    },
+    {
+      "file": "journeys/05-order-history.spec.ts",
+      "title": "twin: an order list that drops the new order (control order still listed) makes expectOrderInHistory reject",
+      "project": "journeys",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 24299
+    },
+    {
+      "file": "journeys/06-checkout-step-criteria.spec.ts",
+      "title": "AC1-AC8: cart to test-payment confirmation to saved order, with AC9 empty-address exception",
+      "project": "journeys",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 10085
+    },
+    {
+      "file": "journeys/06-checkout-step-criteria.spec.ts",
+      "title": "twin (exception): a served wrong order total ($99.00) makes the confirmation check reject (AC7)",
+      "project": "journeys",
+      "status": "expected",
+      "retries": [
+        0
+      ],
+      "duration_ms": 15281
+    }
+  ]
+}

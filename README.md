@@ -1,4 +1,7 @@
 Demo, not client work. Runs the unmodified Medusa DTC Starter (MIT). Not affiliated with Medusa.
+> **[Hosted checkout evidence](https://proofskiff.com/sample-delivery/)** · **[Sample pull request #1](https://github.com/proofskiff/demo-store/pull/1)**
+>
+> Does your team still check an order, inventory, or dispatch workflow by hand before a release? [Email us the check and the result you expect](mailto:hello@proofskiff.com?subject=One%20release%20check). A made-up example is enough.
 
 # ProofSkiff sample delivery: Medusa DTC Starter
 

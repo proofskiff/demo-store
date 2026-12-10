@@ -4,6 +4,7 @@ import { expectOrderConfirmed } from "../support/checks";
 import { checkoutWithManualPayment, findAndAddProduct, openCart } from "../support/flows";
 
 test.describe("P401: order total", () => {
+  // P401 repeat-check commit
   test("order confirmation total is $100.00", async ({ page, customer }) => {
     await findAndAddProduct(page);
     await openCart(page);

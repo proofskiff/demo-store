@@ -16,7 +16,7 @@ import type { Page } from "@playwright/test";
 
 const ADMIN = process.env.MEDUSA_ADMIN_URL || "http://localhost:9000";
 const API = process.env.MEDUSA_BACKEND_URL || "http://127.0.0.1:9000";
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@proofskiff.test";
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@example.test";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "demo-admin-password";
 const OUT = path.resolve(ROOT, process.env.ADMIN_FLOW_OUT || "test-results/admin-flow");
 const SKU = "PS-NOTEBOOK-STD";

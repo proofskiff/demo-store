@@ -1,0 +1,53 @@
+{
+  "test": "Journey 4: discount code SAVE10 > twin: a served wrong total ($99.00) makes expectOrderTotal reject",
+  "repeatEachIndex": 0,
+  "journey": "04-discount",
+  "check": "expectOrderTotal(page, '$90.00')",
+  "fault": {
+    "cartId": "cart_01M9CE4FG6EA0S6RSA58H0S1MD",
+    "path": "cart.total",
+    "value": 99,
+    "note": "J4 twin"
+  },
+  "served": {
+    "id": "a9c247d1-c508-4989-9379-2ad5fd731ca6",
+    "served": true,
+    "servedCount": 2,
+    "firstServed": {
+      "request": 2868,
+      "method": "POST",
+      "url": "/store/carts/cart_01M9CE4FG6EA0S6RSA58H0S1MD",
+      "at": "2026-12-09T03:39:12.257Z",
+      "before": 90,
+      "after": 99
+    },
+    "lastServed": {
+      "request": 2869,
+      "method": "GET",
+      "url": "/store/carts/cart_01M9CE4FG6EA0S6RSA58H0S1MD",
+      "at": "2026-12-09T03:39:12.277Z",
+      "before": 90,
+      "after": 99
+    },
+    "requests": [
+      {
+        "request": 2868,
+        "method": "POST",
+        "url": "/store/carts/cart_01M9CE4FG6EA0S6RSA58H0S1MD",
+        "at": "2026-12-09T03:39:12.257Z",
+        "before": 90,
+        "after": 99
+      },
+      {
+        "request": 2869,
+        "method": "GET",
+        "url": "/store/carts/cart_01M9CE4FG6EA0S6RSA58H0S1MD",
+        "at": "2026-12-09T03:39:12.277Z",
+        "before": 90,
+        "after": 99
+      }
+    ]
+  },
+  "received": "Total$99.00",
+  "rejection": "expect(locator).toHaveText(expected) failed\n\nLocator: getByText(/^Total\\s*\\$[\\d,]+\\.\\d\\d$/).visible()\nExpected pattern: /^Total\\s*\\$90\\.00$/\nReceived string:  \"Total$99.00\"\nTimeout: 7000ms\n\nCall log:\n  - Expect \"toHaveText\" getByText(/^Total\\s*\\$[\\d,]+\\.\\d\\d$/).visible() with timeout 7000ms\n  - waiting for getByText(/^Total\\s*\\$[\\d,]+\\.\\d\\d$/).visible()\n    18 × locator resolved to <div class=\"flex items-center justify-between text-ui-fg-base mb-2 txt-medium \">…</div>\n       - unexpected value \"Total$99.00\"\n"
+}

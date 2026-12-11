@@ -1,0 +1,1317 @@
+{
+  "config": {
+    "argv": [
+      "/usr/bin/node",
+      "/work/node_modules/@playwright/test/cli.js",
+      "test"
+    ],
+    "configFile": "/work/playwright.config.ts",
+    "rootDir": "/work/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 4
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/work/test-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "meta",
+        "name": "meta",
+        "testDir": "/work/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/meta\\/.*\\.spec\\.ts/"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/work/test-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "setup",
+        "name": "setup",
+        "testDir": "/work/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/auth\\.setup\\.ts/"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/work/test-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "journeys",
+        "name": "journeys",
+        "testDir": "/work/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/journeys\\/.*\\.spec\\.ts/"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/work/test-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "name": "meta",
+        "testDir": "/work/e2e",
+        "snapshotDir": "/work/e2e",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 60000,
+        "use": {
+          "baseURL": "http://localhost:8000",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "trace": "off",
+          "screenshot": "only-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "meta"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/work/test-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "name": "setup",
+        "testDir": "/work/e2e",
+        "snapshotDir": "/work/e2e",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 60000,
+        "use": {
+          "baseURL": "http://localhost:8000",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "trace": "off",
+          "screenshot": "off",
+          "video": "off"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "setup"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/work/test-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "name": "journeys",
+        "testDir": "/work/e2e",
+        "snapshotDir": "/work/e2e",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 60000,
+        "use": {
+          "baseURL": "http://localhost:8000",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "trace": "on",
+          "screenshot": "only-on-failure"
+        },
+        "dependencies": [
+          "setup"
+        ],
+        "ignoreSnapshots": false,
+        "__projectId": "journeys"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "html",
+        {
+          "open": "never",
+          "outputFolder": "playwright-report"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "test-results/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 4,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "meta/route-announcer.spec.ts",
+      "file": "meta/route-announcer.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "route announcer collision",
+          "file": "meta/route-announcer.spec.ts",
+          "line": 21,
+          "column": 6,
+          "specs": [
+            {
+              "title": "fixed expectOrderConfirmed passes with the announcer present",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 143,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:38:55.026Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "adbae01b48127acf3ddb-ecd0a6bf74e59e53ad35",
+              "file": "meta/route-announcer.spec.ts",
+              "line": 28,
+              "column": 3
+            },
+            {
+              "title": "old substring locator throws a strict-mode violation on the same page",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 146,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:38:55.028Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "adbae01b48127acf3ddb-aac453db0a926fc89ff9",
+              "file": "meta/route-announcer.spec.ts",
+              "line": 32,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "meta/twin-helper.spec.ts",
+      "file": "meta/twin-helper.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "twin helper self-test",
+          "file": "meta/twin-helper.spec.ts",
+          "line": 19,
+          "column": 6,
+          "specs": [
+            {
+              "title": "accepts: assertion error whose received value is the wrong value",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 1604,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:38:55.031Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-06f04dac93bc3929c254",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 21,
+              "column": 3
+            },
+            {
+              "title": "rejects: the check passes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 138,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:38:55.032Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-25ff00444b386e440af1",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 28,
+              "column": 3
+            },
+            {
+              "title": "rejects: received value is not the wrong value",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 1571,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:38:55.237Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-1637035e05e5cabf05c0",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 33,
+              "column": 3
+            },
+            {
+              "title": "rejects: element missing",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1563,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:38:55.248Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-032dd1b3a878f16e9646",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 38,
+              "column": 3
+            },
+            {
+              "title": "rejects: navigation / non-assertion error",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 80,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:38:55.260Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-8fad0e6e703ef3f90471",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 43,
+              "column": 3
+            },
+            {
+              "title": "rejects: action timeout",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1058,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:38:55.350Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-ba8f94e7733cd4a34f0b",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 52,
+              "column": 3
+            },
+            {
+              "title": "rejects: wrong value only in the check's custom message",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1565,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:38:56.416Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-004d59e08e95dd3f1395",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 62,
+              "column": 3
+            },
+            {
+              "title": "rejects: wrong value only in the check's expected value",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 1561,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:38:56.705Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-183fadfea74c75c75637",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 68,
+              "column": 3
+            },
+            {
+              "title": "rejects: assertion without a received value (expect.poll + toContain)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 437,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:38:56.819Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-041783f830813eeeb108",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 73,
+              "column": 3
+            },
+            {
+              "title": "J5 rejects: empty received order list",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1576,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:38:56.822Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-a664bd66a9f4a1cd6f31",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 81,
+              "column": 3
+            },
+            {
+              "title": "J5 rejects: received list without the control order",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 1583,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:38:57.265Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-7228670617722651257a",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 87,
+              "column": 3
+            },
+            {
+              "title": "J5 rejects: received list still contains the target order",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1599,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:38:57.992Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-f1891cb769f208e16a69",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 94,
+              "column": 3
+            },
+            {
+              "title": "J5 accepts: received list has the control order and not the target",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "meta",
+                  "projectName": "meta",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 1584,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:38:58.273Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "10491c2cd47cb1287ce9-d8f249aac166a92d307a",
+              "file": "meta/twin-helper.spec.ts",
+              "line": 104,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "auth.setup.ts",
+      "file": "auth.setup.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "log in one seeded customer per worker",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "setup",
+              "projectName": "setup",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5467,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T03:38:58.714Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "17e3fe6f4d9d8bd79c6b-a96f40b3745482b72d14",
+          "file": "auth.setup.ts",
+          "line": 34,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "journeys/01-signup.spec.ts",
+      "file": "journeys/01-signup.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Journey 1: sign-up",
+          "file": "journeys/01-signup.spec.ts",
+          "line": 23,
+          "column": 6,
+          "specs": [
+            {
+              "title": "a new visitor signs up and lands on their account page",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "journeys",
+                  "projectName": "journeys",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1411,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:39:04.590Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "278e1333d7186db2a6e3-0c439c278da2fdb1b97a",
+              "file": "journeys/01-signup.spec.ts",
+              "line": 24,
+              "column": 3
+            },
+            {
+              "title": "twin: a served wrong first name makes expectSignedIn reject",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "journeys",
+                  "projectName": "journeys",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 7763,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:39:04.584Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "twin-proof.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJ0ZXN0IjogIkpvdXJuZXkgMTogc2lnbi11cCA+IHR3aW46IGEgc2VydmVkIHdyb25nIGZpcnN0IG5hbWUgbWFrZXMgZXhwZWN0U2lnbmVkSW4gcmVqZWN0IiwKICAicmVwZWF0RWFjaEluZGV4IjogMCwKICAiam91cm5leSI6ICIwMS1zaWdudXAiLAogICJjaGVjayI6ICJleHBlY3RTaWduZWRJbihwYWdlLCB7IGZpcnN0TmFtZTogJ0FkYScsIGVtYWlsIH0pIiwKICAiZmF1bHQiOiB7CiAgICAiY3VzdG9tZXJFbWFpbCI6ICJzaWdudXAtdHdpbi1teGZrd3VqbC10OXZyaWVAcHJvb2Zza2lmZi50ZXN0IiwKICAgICJwYXRoIjogImN1c3RvbWVyLmZpcnN0X25hbWUiLAogICAgInZhbHVlIjogIk1hbGxvcnkiLAogICAgInVybEluY2x1ZGVzIjogIi9zdG9yZS9jdXN0b21lcnMvbWUiLAogICAgIm5vdGUiOiAiSjEgdHdpbiIKICB9LAogICJzZXJ2ZWQiOiB7CiAgICAiaWQiOiAiMjkzYThkNDgtYzgyZS00ZmE5LTgwOWItNDFjNDM3MzFiMjNhIiwKICAgICJzZXJ2ZWQiOiB0cnVlLAogICAgInNlcnZlZENvdW50IjogMSwKICAgICJmaXJzdFNlcnZlZCI6IHsKICAgICAgInJlcXVlc3QiOiAyODE0LAogICAgICAibWV0aG9kIjogIkdFVCIsCiAgICAgICJ1cmwiOiAiL3N0b3JlL2N1c3RvbWVycy9tZSIsCiAgICAgICJhdCI6ICIyMDI2LTEyLTA5VDAzOjM5OjA1LjczNFoiLAogICAgICAiYmVmb3JlIjogIkFkYSIsCiAgICAgICJhZnRlciI6ICJNYWxsb3J5IgogICAgfSwKICAgICJsYXN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDI4MTQsCiAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgInVybCI6ICIvc3RvcmUvY3VzdG9tZXJzL21lIiwKICAgICAgImF0IjogIjIwMjYtMTItMDlUMDM6Mzk6MDUuNzM0WiIsCiAgICAgICJiZWZvcmUiOiAiQWRhIiwKICAgICAgImFmdGVyIjogIk1hbGxvcnkiCiAgICB9LAogICAgInJlcXVlc3RzIjogWwogICAgICB7CiAgICAgICAgInJlcXVlc3QiOiAyODE0LAogICAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgICAidXJsIjogIi9zdG9yZS9jdXN0b21lcnMvbWUiLAogICAgICAgICJhdCI6ICIyMDI2LTEyLTA5VDAzOjM5OjA1LjczNFoiLAogICAgICAgICJiZWZvcmUiOiAiQWRhIiwKICAgICAgICAiYWZ0ZXIiOiAiTWFsbG9yeSIKICAgICAgfQogICAgXQogIH0sCiAgInJlY2VpdmVkIjogIkhlbGxvIE1hbGxvcnkiLAogICJyZWplY3Rpb24iOiAiZXhwZWN0KGxvY2F0b3IpLnRvSGF2ZVRleHQoZXhwZWN0ZWQpIGZhaWxlZFxuXG5Mb2NhdG9yOiAgZ2V0QnlUZXh0KC9eSGVsbG9cXGIvKS52aXNpYmxlKClcbkV4cGVjdGVkOiBcIkhlbGxvIEFkYVwiXG5SZWNlaXZlZDogXCJIZWxsbyBNYWxsb3J5XCJcblRpbWVvdXQ6ICA3MDAwbXNcblxuQ2FsbCBsb2c6XG4gIC0gRXhwZWN0IFwidG9IYXZlVGV4dFwiIGdldEJ5VGV4dCgvXkhlbGxvXFxiLykudmlzaWJsZSgpIHdpdGggdGltZW91dCA3MDAwbXNcbiAgLSB3YWl0aW5nIGZvciBnZXRCeVRleHQoL15IZWxsb1xcYi8pLnZpc2libGUoKVxuICAgIDEzIMOXIGxvY2F0b3IgcmVzb2x2ZWQgdG8gPHNwYW4gZGF0YS12YWx1ZT1cIk1hbGxvcnlcIiBkYXRhLXRlc3RpZD1cIndlbGNvbWUtbWVzc2FnZVwiPkhlbGxvIE1hbGxvcnk8L3NwYW4+XG4gICAgICAgLSB1bmV4cGVjdGVkIHZhbHVlIFwiSGVsbG8gTWFsbG9yeVwiXG4iCn0="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "278e1333d7186db2a6e3-e6a36c9cc547dfb84890",
+              "file": "journeys/01-signup.spec.ts",
+              "line": 31,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "journeys/02-find-and-add.spec.ts",
+      "file": "journeys/02-find-and-add.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Journey 2: find the product and add it to the cart",
+          "file": "journeys/02-find-and-add.spec.ts",
+          "line": 8,
+          "column": 6,
+          "specs": [
+            {
+              "title": "search finds the notebook; adding it puts one $100.00 line in the cart",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "journeys",
+                  "projectName": "journeys",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 1428,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:39:04.590Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/work/test-results/artifacts/journeys-02-find-and-add-J-4be16-one-100-00-line-in-the-cart-journeys/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f1dd5e75e953a083e6a3-51c176101d3914616671",
+              "file": "journeys/02-find-and-add.spec.ts",
+              "line": 9,
+              "column": 3
+            },
+            {
+              "title": "twin: a served wrong line total ($99.00) makes expectProductInCart reject",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "journeys",
+                  "projectName": "journeys",
+                  "results": [
+                    {
+                      "workerIndex": 8,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 9727,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:39:04.584Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "twin-proof.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJ0ZXN0IjogIkpvdXJuZXkgMjogZmluZCB0aGUgcHJvZHVjdCBhbmQgYWRkIGl0IHRvIHRoZSBjYXJ0ID4gdHdpbjogYSBzZXJ2ZWQgd3JvbmcgbGluZSB0b3RhbCAoJDk5LjAwKSBtYWtlcyBleHBlY3RQcm9kdWN0SW5DYXJ0IHJlamVjdCIsCiAgInJlcGVhdEVhY2hJbmRleCI6IDAsCiAgImpvdXJuZXkiOiAiMDItZmluZC1hbmQtYWRkIiwKICAiY2hlY2siOiAiZXhwZWN0UHJvZHVjdEluQ2FydChwYWdlLCB7IHRpdGxlLCBsaW5lVG90YWw6ICckMTAwLjAwJyB9KSIsCiAgImZhdWx0IjogewogICAgImNhcnRJZCI6ICJjYXJ0XzAxTTlDRTQ5QThXMjQzSEtGQ0JROTc4U0pYIiwKICAgICJwYXRoIjogImNhcnQuaXRlbXMuMC50b3RhbCIsCiAgICAidmFsdWUiOiA5OSwKICAgICJub3RlIjogIkoyIHR3aW4iCiAgfSwKICAiY2hlY2tlZFJlbmRlckZyb20iOiB7CiAgICAicmVxdWVzdCI6IDI4MjUsCiAgICAibWV0aG9kIjogIkdFVCIsCiAgICAidXJsIjogIi9zdG9yZS9jYXJ0cy9jYXJ0XzAxTTlDRTQ5QThXMjQzSEtGQ0JROTc4U0pYIiwKICAgICJhdCI6ICIyMDI2LTEyLTA5VDAzOjM5OjA2Ljk0NFoiLAogICAgImJlZm9yZSI6IDEwMCwKICAgICJhZnRlciI6IDk5CiAgfSwKICAiY2hlY2tlZFJlbmRlck5vdGUiOiAiVGhlIGNoZWNrZWQgcGFnZSB3YXMgcmVuZGVyZWQgZnJvbSB0aGUgbGFzdCBhbHRlcmVkIGNhcnQgcmVzcG9uc2Ugc2VydmVkIGJlZm9yZSB0aGUgY2hlY2sgKGFmdGVyIHRoZSBxdWFudGl0eSByZXNldCB0byAxOiBsaW5lIHRvdGFsIGJlZm9yZSAxMDAgLT4gYWZ0ZXIgOTkpLiBmaXJzdFNlcnZlZCAoYmVmb3JlIDIwMCkgaXMgZnJvbSB0aGUgcXVhbnRpdHktMiBzdGVwLiIsCiAgInJlY2VpdmVkIjogIiQxMDAuMDAkOTkuMDAiLAogICJyZWNlaXZlZE5vdGUiOiAiU3RydWNrLXRocm91Z2ggb3JpZ2luYWxfdG90YWwgKCQxMDAuMDApIGZvbGxvd2VkIGJ5IHRoZSBzZXJ2ZWQgbGluZSB0b3RhbCAoJDk5LjAwKTsgdXBzdHJlYW0gTGluZUl0ZW1QcmljZSByZW5kZXJzIGJvdGggd2hlbiB0b3RhbCA8IG9yaWdpbmFsX3RvdGFsLiIsCiAgInNlcnZlZCI6IHsKICAgICJpZCI6ICI3NjNjYjQxYy0xNGUyLTQxMTAtOTgzYy0wYzBmNWMwMzJiYWMiLAogICAgInNlcnZlZCI6IHRydWUsCiAgICAic2VydmVkQ291bnQiOiAyLAogICAgImZpcnN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDI4MjAsCiAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgInVybCI6ICIvc3RvcmUvY2FydHMvY2FydF8wMU05Q0U0OUE4VzI0M0hLRkNCUTk3OFNKWCIsCiAgICAgICJhdCI6ICIyMDI2LTEyLTA5VDAzOjM5OjA2LjU2OVoiLAogICAgICAiYmVmb3JlIjogMjAwLAogICAgICAiYWZ0ZXIiOiA5OQogICAgfSwKICAgICJsYXN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDI4MjUsCiAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgInVybCI6ICIvc3RvcmUvY2FydHMvY2FydF8wMU05Q0U0OUE4VzI0M0hLRkNCUTk3OFNKWCIsCiAgICAgICJhdCI6ICIyMDI2LTEyLTA5VDAzOjM5OjA2Ljk0NFoiLAogICAgICAiYmVmb3JlIjogMTAwLAogICAgICAiYWZ0ZXIiOiA5OQogICAgfSwKICAgICJyZXF1ZXN0cyI6IFsKICAgICAgewogICAgICAgICJyZXF1ZXN0IjogMjgyMCwKICAgICAgICAibWV0aG9kIjogIkdFVCIsCiAgICAgICAgInVybCI6ICIvc3RvcmUvY2FydHMvY2FydF8wMU05Q0U0OUE4VzI0M0hLRkNCUTk3OFNKWCIsCiAgICAgICAgImF0IjogIjIwMjYtMTItMDlUMDM6Mzk6MDYuNTY5WiIsCiAgICAgICAgImJlZm9yZSI6IDIwMCwKICAgICAgICAiYWZ0ZXIiOiA5OQogICAgICB9LAogICAgICB7CiAgICAgICAgInJlcXVlc3QiOiAyODI1LAogICAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgICAidXJsIjogIi9zdG9yZS9jYXJ0cy9jYXJ0XzAxTTlDRTQ5QThXMjQzSEtGQ0JROTc4U0pYIiwKICAgICAgICAiYXQiOiAiMjAyNi0xMi0wOVQwMzozOTowNi45NDRaIiwKICAgICAgICAiYmVmb3JlIjogMTAwLAogICAgICAgICJhZnRlciI6IDk5CiAgICAgIH0KICAgIF0KICB9LAogICJyZWplY3Rpb24iOiAiZXhwZWN0KGxvY2F0b3IpLnRvSGF2ZVRleHQoZXhwZWN0ZWQpIGZhaWxlZFxuXG5Mb2NhdG9yOiAgZ2V0QnlSb2xlKCdyb3cnLCB7IG5hbWU6IC9eUHJvb2ZTa2lmZiBGaWVsZCBOb3RlYm9va1xcYi8gfSkuZ2V0QnlSb2xlKCdjZWxsJykubGFzdCgpXG5FeHBlY3RlZDogXCIkMTAwLjAwXCJcblJlY2VpdmVkOiBcIiQxMDAuMDAkOTkuMDBcIlxuVGltZW91dDogIDcwMDBtc1xuXG5DYWxsIGxvZzpcbiAgLSBFeHBlY3QgXCJ0b0hhdmVUZXh0XCIgZ2V0QnlSb2xlKCdyb3cnLCB7IG5hbWU6IC9eUHJvb2ZTa2lmZiBGaWVsZCBOb3RlYm9va1xcYi8gfSkuZ2V0QnlSb2xlKCdjZWxsJykubGFzdCgpIHdpdGggdGltZW91dCA3MDAwbXNcbiAgLSB3YWl0aW5nIGZvciBnZXRCeVJvbGUoJ3JvdycsIHsgbmFtZTogL15Qcm9vZlNraWZmIEZpZWxkIE5vdGVib29rXFxiLyB9KS5nZXRCeVJvbGUoJ2NlbGwnKS5sYXN0KClcbiAgICAxOCDDlyBsb2NhdG9yIHJlc29sdmVkIHRvIDx0ZCBjbGFzcz1cInAtNCBhbGlnbi1taWRkbGUgWyY6aGFzKFtyb2xlPWNoZWNrYm94XSldOnByLTAgIXByLTBcIj7igKY8L3RkPlxuICAgICAgIC0gdW5leHBlY3RlZCB2YWx1ZSBcIiQxMDAuMDAkOTkuMDBcIlxuIgp9"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/work/test-results/artifacts/journeys-02-find-and-add-J-7cfed--expectProductInCart-reject-journeys/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f1dd5e75e953a083e6a3-fe5c3ce27a9bd5250452",
+              "file": "journeys/02-find-and-add.spec.ts",
+              "line": 16,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "journeys/03-checkout.spec.ts",
+      "file": "journeys/03-checkout.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Journey 3: checkout with the manual test payment",
+          "file": "journeys/03-checkout.spec.ts",
+          "line": 8,
+          "column": 6,
+          "specs": [
+            {
+              "title": "a signed-in customer checks out and sees the order confirmation for $100.00",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "journeys",
+                  "projectName": "journeys",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3321,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:39:06.403Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/work/test-results/artifacts/journeys-03-checkout-Journ-bc376-der-confirmation-for-100-00-journeys/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1201ae09560c0fb0b76e-d2b5f61a78b66443a7e0",
+              "file": "journeys/03-checkout.spec.ts",
+              "line": 9,
+              "column": 3
+            },
+            {
+              "title": "twin: a served wrong order total ($99.00) makes expectOrderConfirmed reject",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "journeys",
+                  "projectName": "journeys",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 10703,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:39:06.154Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "twin-proof.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJ0ZXN0IjogIkpvdXJuZXkgMzogY2hlY2tvdXQgd2l0aCB0aGUgbWFudWFsIHRlc3QgcGF5bWVudCA+IHR3aW46IGEgc2VydmVkIHdyb25nIG9yZGVyIHRvdGFsICgkOTkuMDApIG1ha2VzIGV4cGVjdE9yZGVyQ29uZmlybWVkIHJlamVjdCIsCiAgInJlcGVhdEVhY2hJbmRleCI6IDAsCiAgImpvdXJuZXkiOiAiMDMtY2hlY2tvdXQiLAogICJjaGVjayI6ICJleHBlY3RPcmRlckNvbmZpcm1lZChwYWdlLCB7IHRvdGFsOiAnJDEwMC4wMCcgfSkiLAogICJmYXVsdCI6IHsKICAgICJjdXN0b21lcklkIjogImN1c18wMU05QzlOVzlLQk0xNzhGM1lIU1FYSlY5NSIsCiAgICAicGF0aCI6ICJvcmRlci50b3RhbCIsCiAgICAidmFsdWUiOiA5OSwKICAgICJtZXRob2QiOiAiR0VUIiwKICAgICJ1cmxJbmNsdWRlcyI6ICIvc3RvcmUvb3JkZXJzLyIsCiAgICAibm90ZSI6ICJKMyB0d2luIgogIH0sCiAgInNlcnZlZCI6IHsKICAgICJpZCI6ICJlZmQwZGU4YS02MjgwLTQ4OTgtYjBjYS0wYTIxODQ1OGUwYzYiLAogICAgInNlcnZlZCI6IHRydWUsCiAgICAic2VydmVkQ291bnQiOiAxLAogICAgImZpcnN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDI4NTcsCiAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgInVybCI6ICIvc3RvcmUvb3JkZXJzL29yZGVyXzAxTTlDRTRDWlZRU0NTWVJRQUFGWVAxMjhGIiwKICAgICAgImF0IjogIjIwMjYtMTItMDlUMDM6Mzk6MDkuMjg2WiIsCiAgICAgICJiZWZvcmUiOiAxMDAsCiAgICAgICJhZnRlciI6IDk5CiAgICB9LAogICAgImxhc3RTZXJ2ZWQiOiB7CiAgICAgICJyZXF1ZXN0IjogMjg1NywKICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAidXJsIjogIi9zdG9yZS9vcmRlcnMvb3JkZXJfMDFNOUNFNENaVlFTQ1NZUlFBQUZZUDEyOEYiLAogICAgICAiYXQiOiAiMjAyNi0xMi0wOVQwMzozOTowOS4yODZaIiwKICAgICAgImJlZm9yZSI6IDEwMCwKICAgICAgImFmdGVyIjogOTkKICAgIH0sCiAgICAicmVxdWVzdHMiOiBbCiAgICAgIHsKICAgICAgICAicmVxdWVzdCI6IDI4NTcsCiAgICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAgICJ1cmwiOiAiL3N0b3JlL29yZGVycy9vcmRlcl8wMU05Q0U0Q1pWUVNDU1lSUUFBRllQMTI4RiIsCiAgICAgICAgImF0IjogIjIwMjYtMTItMDlUMDM6Mzk6MDkuMjg2WiIsCiAgICAgICAgImJlZm9yZSI6IDEwMCwKICAgICAgICAiYWZ0ZXIiOiA5OQogICAgICB9CiAgICBdCiAgfSwKICAicmVjZWl2ZWQiOiAiVG90YWwkOTkuMDAiLAogICJyZWplY3Rpb24iOiAiZXhwZWN0KGxvY2F0b3IpLnRvSGF2ZVRleHQoZXhwZWN0ZWQpIGZhaWxlZFxuXG5Mb2NhdG9yOiBnZXRCeVRleHQoL15Ub3RhbFxccypcXCRbXFxkLF0rXFwuXFxkXFxkJC8pLnZpc2libGUoKVxuRXhwZWN0ZWQgcGF0dGVybjogL15Ub3RhbFxccypcXCQxMDBcXC4wMCQvXG5SZWNlaXZlZCBzdHJpbmc6ICBcIlRvdGFsJDk5LjAwXCJcblRpbWVvdXQ6IDcwMDBtc1xuXG5DYWxsIGxvZzpcbiAgLSBFeHBlY3QgXCJ0b0hhdmVUZXh0XCIgZ2V0QnlUZXh0KC9eVG90YWxcXHMqXFwkW1xcZCxdK1xcLlxcZFxcZCQvKS52aXNpYmxlKCkgd2l0aCB0aW1lb3V0IDcwMDBtc1xuICAtIHdhaXRpbmcgZm9yIGdldEJ5VGV4dCgvXlRvdGFsXFxzKlxcJFtcXGQsXStcXC5cXGRcXGQkLykudmlzaWJsZSgpXG4gICAgMTggw5cgbG9jYXRvciByZXNvbHZlZCB0byA8ZGl2IGNsYXNzPVwiZmxleCBpdGVtcy1jZW50ZXIganVzdGlmeS1iZXR3ZWVuIHRleHQtdWktZmctYmFzZSBtYi0yIHR4dC1tZWRpdW0gXCI+4oCmPC9kaXY+XG4gICAgICAgLSB1bmV4cGVjdGVkIHZhbHVlIFwiVG90YWwkOTkuMDBcIlxuIgp9"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/work/test-results/artifacts/journeys-03-checkout-Journ-9e43d-expectOrderConfirmed-reject-journeys/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1201ae09560c0fb0b76e-2bee0a5c94cf9245e88f",
+              "file": "journeys/03-checkout.spec.ts",
+              "line": 18,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "journeys/04-discount.spec.ts",
+      "file": "journeys/04-discount.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Journey 4: discount code SAVE10",
+          "file": "journeys/04-discount.spec.ts",
+          "line": 8,
+          "column": 6,
+          "specs": [
+            {
+              "title": "SAVE10 takes $10 off the $100.00 product: total shows $90.00",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "journeys",
+                  "projectName": "journeys",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1214,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:39:10.028Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/work/test-results/artifacts/journeys-04-discount-Journ-caf32-0-product-total-shows-90-00-journeys/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "303a557ffcb14e034bd9-00a67b5d0be04e9e53ed",
+              "file": "journeys/04-discount.spec.ts",
+              "line": 9,
+              "column": 3
+            },
+            {
+              "title": "twin: a served wrong total ($99.00) makes expectOrderTotal reject",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "journeys",
+                  "projectName": "journeys",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8212,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:39:11.313Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "twin-proof.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJ0ZXN0IjogIkpvdXJuZXkgNDogZGlzY291bnQgY29kZSBTQVZFMTAgPiB0d2luOiBhIHNlcnZlZCB3cm9uZyB0b3RhbCAoJDk5LjAwKSBtYWtlcyBleHBlY3RPcmRlclRvdGFsIHJlamVjdCIsCiAgInJlcGVhdEVhY2hJbmRleCI6IDAsCiAgImpvdXJuZXkiOiAiMDQtZGlzY291bnQiLAogICJjaGVjayI6ICJleHBlY3RPcmRlclRvdGFsKHBhZ2UsICckOTAuMDAnKSIsCiAgImZhdWx0IjogewogICAgImNhcnRJZCI6ICJjYXJ0XzAxTTlDRTRGRzZFQTBTNlJTQTU4SDBTMU1EIiwKICAgICJwYXRoIjogImNhcnQudG90YWwiLAogICAgInZhbHVlIjogOTksCiAgICAibm90ZSI6ICJKNCB0d2luIgogIH0sCiAgInNlcnZlZCI6IHsKICAgICJpZCI6ICJhOWMyNDdkMS1jNTA4LTQ5ODktOTM3OS0yYWQ1ZmQ3MzFjYTYiLAogICAgInNlcnZlZCI6IHRydWUsCiAgICAic2VydmVkQ291bnQiOiAyLAogICAgImZpcnN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDI4NjgsCiAgICAgICJtZXRob2QiOiAiUE9TVCIsCiAgICAgICJ1cmwiOiAiL3N0b3JlL2NhcnRzL2NhcnRfMDFNOUNFNEZHNkVBMFM2UlNBNThIMFMxTUQiLAogICAgICAiYXQiOiAiMjAyNi0xMi0wOVQwMzozOToxMi4yNTdaIiwKICAgICAgImJlZm9yZSI6IDkwLAogICAgICAiYWZ0ZXIiOiA5OQogICAgfSwKICAgICJsYXN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDI4NjksCiAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgInVybCI6ICIvc3RvcmUvY2FydHMvY2FydF8wMU05Q0U0Rkc2RUEwUzZSU0E1OEgwUzFNRCIsCiAgICAgICJhdCI6ICIyMDI2LTEyLTA5VDAzOjM5OjEyLjI3N1oiLAogICAgICAiYmVmb3JlIjogOTAsCiAgICAgICJhZnRlciI6IDk5CiAgICB9LAogICAgInJlcXVlc3RzIjogWwogICAgICB7CiAgICAgICAgInJlcXVlc3QiOiAyODY4LAogICAgICAgICJtZXRob2QiOiAiUE9TVCIsCiAgICAgICAgInVybCI6ICIvc3RvcmUvY2FydHMvY2FydF8wMU05Q0U0Rkc2RUEwUzZSU0E1OEgwUzFNRCIsCiAgICAgICAgImF0IjogIjIwMjYtMTItMDlUMDM6Mzk6MTIuMjU3WiIsCiAgICAgICAgImJlZm9yZSI6IDkwLAogICAgICAgICJhZnRlciI6IDk5CiAgICAgIH0sCiAgICAgIHsKICAgICAgICAicmVxdWVzdCI6IDI4NjksCiAgICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAgICJ1cmwiOiAiL3N0b3JlL2NhcnRzL2NhcnRfMDFNOUNFNEZHNkVBMFM2UlNBNThIMFMxTUQiLAogICAgICAgICJhdCI6ICIyMDI2LTEyLTA5VDAzOjM5OjEyLjI3N1oiLAogICAgICAgICJiZWZvcmUiOiA5MCwKICAgICAgICAiYWZ0ZXIiOiA5OQogICAgICB9CiAgICBdCiAgfSwKICAicmVjZWl2ZWQiOiAiVG90YWwkOTkuMDAiLAogICJyZWplY3Rpb24iOiAiZXhwZWN0KGxvY2F0b3IpLnRvSGF2ZVRleHQoZXhwZWN0ZWQpIGZhaWxlZFxuXG5Mb2NhdG9yOiBnZXRCeVRleHQoL15Ub3RhbFxccypcXCRbXFxkLF0rXFwuXFxkXFxkJC8pLnZpc2libGUoKVxuRXhwZWN0ZWQgcGF0dGVybjogL15Ub3RhbFxccypcXCQ5MFxcLjAwJC9cblJlY2VpdmVkIHN0cmluZzogIFwiVG90YWwkOTkuMDBcIlxuVGltZW91dDogNzAwMG1zXG5cbkNhbGwgbG9nOlxuICAtIEV4cGVjdCBcInRvSGF2ZVRleHRcIiBnZXRCeVRleHQoL15Ub3RhbFxccypcXCRbXFxkLF0rXFwuXFxkXFxkJC8pLnZpc2libGUoKSB3aXRoIHRpbWVvdXQgNzAwMG1zXG4gIC0gd2FpdGluZyBmb3IgZ2V0QnlUZXh0KC9eVG90YWxcXHMqXFwkW1xcZCxdK1xcLlxcZFxcZCQvKS52aXNpYmxlKClcbiAgICAxOCDDlyBsb2NhdG9yIHJlc29sdmVkIHRvIDxkaXYgY2xhc3M9XCJmbGV4IGl0ZW1zLWNlbnRlciBqdXN0aWZ5LWJldHdlZW4gdGV4dC11aS1mZy1iYXNlIG1iLTIgdHh0LW1lZGl1bSBcIj7igKY8L2Rpdj5cbiAgICAgICAtIHVuZXhwZWN0ZWQgdmFsdWUgXCJUb3RhbCQ5OS4wMFwiXG4iCn0="
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/work/test-results/artifacts/journeys-04-discount-Journ-b3295-kes-expectOrderTotal-reject-journeys/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "303a557ffcb14e034bd9-4e9e8fd7c78fd4d13f33",
+              "file": "journeys/04-discount.spec.ts",
+              "line": 18,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "journeys/05-order-history.spec.ts",
+      "file": "journeys/05-order-history.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Journey 5: order history shows the placed order",
+          "file": "journeys/05-order-history.spec.ts",
+          "line": 18,
+          "column": 6,
+          "specs": [
+            {
+              "title": "the order just placed appears in Account > Orders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "journeys",
+                  "projectName": "journeys",
+                  "results": [
+                    {
+                      "workerIndex": 10,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 3585,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:39:12.723Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/work/test-results/artifacts/journeys-05-order-history--a1b2f-d-appears-in-Account-Orders-journeys/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1bebfd391b98af248799-1ca4e6f4f5c584ee91f2",
+              "file": "journeys/05-order-history.spec.ts",
+              "line": 19,
+              "column": 3
+            },
+            {
+              "title": "twin: an order list that drops the new order (control order still listed) makes expectOrderInHistory reject",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "journeys",
+                  "projectName": "journeys",
+                  "results": [
+                    {
+                      "workerIndex": 8,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 12974,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-09T03:39:14.535Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "twin-proof.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJ0ZXN0IjogIkpvdXJuZXkgNTogb3JkZXIgaGlzdG9yeSBzaG93cyB0aGUgcGxhY2VkIG9yZGVyID4gdHdpbjogYW4gb3JkZXIgbGlzdCB0aGF0IGRyb3BzIHRoZSBuZXcgb3JkZXIgKGNvbnRyb2wgb3JkZXIgc3RpbGwgbGlzdGVkKSBtYWtlcyBleHBlY3RPcmRlckluSGlzdG9yeSByZWplY3QiLAogICJyZXBlYXRFYWNoSW5kZXgiOiAwLAogICJqb3VybmV5IjogIjA1LW9yZGVyLWhpc3RvcnkiLAogICJjaGVjayI6ICJleHBlY3RPcmRlckluSGlzdG9yeShwYWdlLCAyODYpIiwKICAiY29udHJvbE9yZGVyIjogIiMyODUiLAogICJ0YXJnZXRPcmRlciI6ICIjMjg2IiwKICAiZmF1bHQiOiB7CiAgICAiY3VzdG9tZXJJZCI6ICJjdXNfMDFNOUM5TlhRQUJLU0ZDSFc4MUhCSFpaRDUiLAogICAgInBhdGgiOiAib3JkZXJzIiwKICAgICJyZW1vdmVXaGVyZSI6IHsKICAgICAgImRpc3BsYXlfaWQiOiAyODYKICAgIH0sCiAgICAibWV0aG9kIjogIkdFVCIsCiAgICAidXJsSW5jbHVkZXMiOiAiL3N0b3JlL29yZGVycyIsCiAgICAibm90ZSI6ICJKNSB0d2luIgogIH0sCiAgInNlcnZlZCI6IHsKICAgICJpZCI6ICJlYWQ1MzIwMC0yMmIyLTQ1M2YtYjNmYy03ZTBjYjc0NmJkZGIiLAogICAgInNlcnZlZCI6IHRydWUsCiAgICAic2VydmVkQ291bnQiOiAxLAogICAgImZpcnN0U2VydmVkIjogewogICAgICAicmVxdWVzdCI6IDI5MjQsCiAgICAgICJtZXRob2QiOiAiR0VUIiwKICAgICAgInVybCI6ICIvc3RvcmUvb3JkZXJzIiwKICAgICAgImF0IjogIjIwMjYtMTItMDlUMDM6Mzk6MTkuNzEwWiIsCiAgICAgICJiZWZvcmUiOiAiMTAgZWxlbWVudChzKSIsCiAgICAgICJhZnRlciI6ICI5IGVsZW1lbnQocykiCiAgICB9LAogICAgImxhc3RTZXJ2ZWQiOiB7CiAgICAgICJyZXF1ZXN0IjogMjkyNCwKICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAidXJsIjogIi9zdG9yZS9vcmRlcnMiLAogICAgICAiYXQiOiAiMjAyNi0xMi0wOVQwMzozOToxOS43MTBaIiwKICAgICAgImJlZm9yZSI6ICIxMCBlbGVtZW50KHMpIiwKICAgICAgImFmdGVyIjogIjkgZWxlbWVudChzKSIKICAgIH0sCiAgICAicmVxdWVzdHMiOiBbCiAgICAgIHsKICAgICAgICAicmVxdWVzdCI6IDI5MjQsCiAgICAgICAgIm1ldGhvZCI6ICJHRVQiLAogICAgICAgICJ1cmwiOiAiL3N0b3JlL29yZGVycyIsCiAgICAgICAgImF0IjogIjIwMjYtMTItMDlUMDM6Mzk6MTkuNzEwWiIsCiAgICAgICAgImJlZm9yZSI6ICIxMCBlbGVtZW50KHMpIiwKICAgICAgICAiYWZ0ZXIiOiAiOSBlbGVtZW50KHMpIgogICAgICB9CiAgICBdCiAgfSwKICAicmVjZWl2ZWQiOiBbCiAgICAiIzI4NSIsCiAgICAiIzI4MSIsCiAgICAiIzI4MCIsCiAgICAiIzI3OSIsCiAgICAiIzI3NCIsCiAgICAiIzI2OCIsCiAgICAiIzI2NSIsCiAgICAiIzI2MSIsCiAgICAiIzI1OCIKICBdLAogICJyZWplY3Rpb24iOiAiZXhwZWN0KGxvY2F0b3IpLnRvQ29udGFpblRleHQoZXhwZWN0ZWQpIGZhaWxlZFxuXG5Mb2NhdG9yOiBnZXRCeVRleHQoL14jXFxkKyQvKVxuVGltZW91dDogNzAwMG1zXG4tIEV4cGVjdGVkICAtIDFcbisgUmVjZWl2ZWQgICsgOVxuXG4gIEFycmF5IFtcbi0gICAvXiMyODYkLyxcbisgICBcIiMyODVcIixcbisgICBcIiMyODFcIixcbisgICBcIiMyODBcIixcbisgICBcIiMyNzlcIixcbisgICBcIiMyNzRcIixcbisgICBcIiMyNjhcIixcbisgICBcIiMyNjVcIixcbisgICBcIiMyNjFcIixcbisgICBcIiMyNThcIixcbiAgXVxuXG5DYWxsIGxvZzpcbiAgLSBFeHBlY3QgXCJ0b0NvbnRhaW5UZXh0XCIgZ2V0QnlUZXh0KC9eI1xcZCskLykgd2l0aCB0aW1lb3V0IDcwMDBtc1xuICAtIHdhaXRpbmcgZm9yIGdldEJ5VGV4dCgvXiNcXGQrJC8pXG4gICAgMTggw5cgbG9jYXRvciByZXNvbHZlZCB0byA5IGVsZW1lbnRzXG4iCn0="
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/work/test-results/artifacts/journeys-05-order-history--c6e1f-expectOrderInHistory-reject-journeys/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1bebfd391b98af248799-c7b2de54d17b3c161ff1",
+              "file": "journeys/05-order-history.spec.ts",
+              "line": 26,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-09T03:38:54.694Z",
+    "duration": 33334.108,
+    "expected": 26,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

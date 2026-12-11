@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 
 const db = new DatabaseSync(process.env.DB_PATH || ':memory:');
-db.exec(`CREATE TABLE orders(id INTEGER PRIMARY KEY, token TEXT UNIQUE, email TEXT, total_cents INTEGER);
+db.exec(`CREATE TABLE orders(id INTEGER PRIMARY KEY, token TEXT, email TEXT, total_cents INTEGER);
 CREATE TABLE payments(id INTEGER PRIMARY KEY, order_id INTEGER, amount_cents INTEGER, mode TEXT);`);
 
 const page = (token) => `<!doctype html><title>Checkout</title>
@@ -15,8 +15,6 @@ const page = (token) => `<!doctype html><title>Checkout</title>
 <button type="submit">Place order</button></form>`;
 
 function place(token, email) {
-  const t = db.prepare('SELECT id FROM orders WHERE token=?').get(token); // idempotency
-  if (t) return t.id;
   const r = db.prepare('INSERT INTO orders(token,email,total_cents) VALUES(?,?,2000)').run(token, email);
   db.prepare("INSERT INTO payments(order_id,amount_cents,mode) VALUES(?,2000,'test')").run(r.lastInsertRowid);
   return Number(r.lastInsertRowid);

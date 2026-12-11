@@ -1,0 +1,46 @@
+{
+  "test": "Journey 1: sign-up > twin: a served wrong first name makes expectSignedIn reject",
+  "repeatEachIndex": 0,
+  "journey": "01-signup",
+  "check": "expectSignedIn(page, { firstName: 'Ada', email })",
+  "fault": {
+    "customerEmail": "signup-twin-mxfkwujl-t9vrie@proofskiff.test",
+    "path": "customer.first_name",
+    "value": "Mallory",
+    "urlIncludes": "/store/customers/me",
+    "note": "J1 twin"
+  },
+  "served": {
+    "id": "293a8d48-c82e-4fa9-809b-41c43731b23a",
+    "served": true,
+    "servedCount": 1,
+    "firstServed": {
+      "request": 2814,
+      "method": "GET",
+      "url": "/store/customers/me",
+      "at": "2026-12-09T03:39:05.734Z",
+      "before": "Ada",
+      "after": "Mallory"
+    },
+    "lastServed": {
+      "request": 2814,
+      "method": "GET",
+      "url": "/store/customers/me",
+      "at": "2026-12-09T03:39:05.734Z",
+      "before": "Ada",
+      "after": "Mallory"
+    },
+    "requests": [
+      {
+        "request": 2814,
+        "method": "GET",
+        "url": "/store/customers/me",
+        "at": "2026-12-09T03:39:05.734Z",
+        "before": "Ada",
+        "after": "Mallory"
+      }
+    ]
+  },
+  "received": "Hello Mallory",
+  "rejection": "expect(locator).toHaveText(expected) failed\n\nLocator:  getByText(/^Hello\\b/).visible()\nExpected: \"Hello Ada\"\nReceived: \"Hello Mallory\"\nTimeout:  7000ms\n\nCall log:\n  - Expect \"toHaveText\" getByText(/^Hello\\b/).visible() with timeout 7000ms\n  - waiting for getByText(/^Hello\\b/).visible()\n    13 × locator resolved to <span data-value=\"Mallory\" data-testid=\"welcome-message\">Hello Mallory</span>\n       - unexpected value \"Hello Mallory\"\n"
+}

@@ -74,11 +74,31 @@ jobs:
 
       - name: Boot stack
         if: steps.gate.outputs.run == 'true'
-        run: scripts/stack.sh up
+        run: BACKEND_NODE_ENV=development scripts/stack.sh up   # the admin spec needs the admin UI served (not the production build)
 
       - name: Suite + 10x screen + evidence
         if: steps.gate.outputs.run == 'true'
-        run: scripts/evidence.sh
+        run: |
+          rc=0
+          scripts/evidence.sh || rc=$?
+          # runner exit code, recorded for the bundle (read by ProofSkiff as rc=)
+          mkdir -p evidence
+          echo "sha=${GITHUB_SHA} run_id=${GITHUB_RUN_ID} attempt=${GITHUB_RUN_ATTEMPT} rc=${rc}" > evidence/result.txt
+          exit $rc
+
+      - name: Redact report (drop embedded git diff, redact emails)
+        id: redact
+        if: always() && steps.gate.outputs.run == 'true' && hashFiles('test-results/results.json') != ''
+        run: python3 -I -X utf8 scripts/redact_report.py test-results/results.json
+      - name: ProofSkiff scrub (before emitter upload)
+        id: scrub1
+        if: always() && steps.redact.outcome == 'success'
+        run: python3 -I -X utf8 .proofskiff/scrub_upload.py test-results/results.json --require test-results/results.json
+      - name: Emit ProofSkiff execution record
+        if: always() && steps.scrub1.outcome == 'success'
+        uses: proofskiff/demo-store/.github/actions/exec-record@1b437aa461602269c2dac3d64168b0ac777652e1  # pinned by full commit SHA
+        with:
+          report-path: test-results/results.json
 
       - name: Declare tested commit (read by ProofSkiff)
         # Runs after the build and the suite, so Built-SHA is read from the tree that was actually built and tested.
@@ -102,12 +122,38 @@ jobs:
         if: always() && steps.gate.outputs.run == 'true'
         run: git -C store/upstream diff --quiet HEAD && git -C store/upstream status --porcelain --untracked-files=no
 
-      - name: Upload evidence
-        if: always() && steps.gate.outputs.run == 'true'
-        uses: actions/upload-artifact@v4
+      - name: Stage allowlisted bundle (structured JSON + screenshots, no raw traces)
+        id: stage
+        if: always() && steps.scrub1.outcome == 'success'
+        run: |
+          set -euo pipefail
+          mkdir -p bundle/screenshots
+          cp "$RUNNER_TEMP/proofskiff-exec/report.json" bundle/report.json
+          cp "$RUNNER_TEMP/proofskiff-exec/exec-record.json" bundle/exec-record.json
+          cp evidence/screenshots/*.png bundle/screenshots/
+          cp evidence/results.json bundle/journeys-results.json
+          python3 -I -X utf8 scripts/redact_report.py bundle/journeys-results.json
+          cp evidence/result.txt bundle/result.txt
+          cp evidence/10x/run.log bundle/10x-run.log; cp evidence/run.log bundle/run.log
+          python3 -I -X utf8 scripts/redact_report.py bundle/10x-run.log bundle/run.log
+      - name: ProofSkiff scrub (before bundle upload)
+        id: scrub2
+        if: always() && steps.stage.outcome == 'success'
+        run: python3 -I -X utf8 .proofskiff/scrub_upload.py bundle --require bundle/report.json --require bundle/exec-record.json
+      - name: Upload bundle (allowlist only)
+        if: always() && steps.scrub2.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: evidence
-          path: evidence/
+          path: |
+            bundle/report.json
+            bundle/exec-record.json
+            bundle/journeys-results.json
+            bundle/10x-run.log
+            bundle/run.log
+            bundle/result.txt
+            bundle/screenshots/
+          if-no-files-found: error
           retention-days: 30
 
       - name: Stack logs on failure

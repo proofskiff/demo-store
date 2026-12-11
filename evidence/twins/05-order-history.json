@@ -1,0 +1,61 @@
+{
+  "test": "Journey 5: order history shows the placed order > twin: an order list that drops the new order (control order still listed) makes expectOrderInHistory reject",
+  "repeatEachIndex": 0,
+  "journey": "05-order-history",
+  "check": "expectOrderInHistory(page, 286)",
+  "controlOrder": "#285",
+  "targetOrder": "#286",
+  "fault": {
+    "customerId": "cus_01M9C9NXQABKSFCHW81HBHZZD5",
+    "path": "orders",
+    "removeWhere": {
+      "display_id": 286
+    },
+    "method": "GET",
+    "urlIncludes": "/store/orders",
+    "note": "J5 twin"
+  },
+  "served": {
+    "id": "ead53200-22b2-453f-b3fc-7e0cb746bddb",
+    "served": true,
+    "servedCount": 1,
+    "firstServed": {
+      "request": 2924,
+      "method": "GET",
+      "url": "/store/orders",
+      "at": "2026-12-09T03:39:19.710Z",
+      "before": "10 element(s)",
+      "after": "9 element(s)"
+    },
+    "lastServed": {
+      "request": 2924,
+      "method": "GET",
+      "url": "/store/orders",
+      "at": "2026-12-09T03:39:19.710Z",
+      "before": "10 element(s)",
+      "after": "9 element(s)"
+    },
+    "requests": [
+      {
+        "request": 2924,
+        "method": "GET",
+        "url": "/store/orders",
+        "at": "2026-12-09T03:39:19.710Z",
+        "before": "10 element(s)",
+        "after": "9 element(s)"
+      }
+    ]
+  },
+  "received": [
+    "#285",
+    "#281",
+    "#280",
+    "#279",
+    "#274",
+    "#268",
+    "#265",
+    "#261",
+    "#258"
+  ],
+  "rejection": "expect(locator).toContainText(expected) failed\n\nLocator: getByText(/^#\\d+$/)\nTimeout: 7000ms\n- Expected  - 1\n+ Received  + 9\n\n  Array [\n-   /^#286$/,\n+   \"#285\",\n+   \"#281\",\n+   \"#280\",\n+   \"#279\",\n+   \"#274\",\n+   \"#268\",\n+   \"#265\",\n+   \"#261\",\n+   \"#258\",\n  ]\n\nCall log:\n  - Expect \"toContainText\" getByText(/^#\\d+$/) with timeout 7000ms\n  - waiting for getByText(/^#\\d+$/)\n    18 × locator resolved to 9 elements\n"
+}

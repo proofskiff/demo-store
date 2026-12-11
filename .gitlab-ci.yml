@@ -1,0 +1,34 @@
+# GitLab CI example: run the AI-authored checkout spec against a pinned app revision, no Docker.
+# Schema-validated only; not yet run on GitLab's own runners. See AI-AUTHORED-SPEC.md.
+# Exit codes of run-ai-spec-local.sh: 0 = Ship evidence, 1 = Hold evidence (a test ran and failed),
+# 2, 3, 4 or 5 = setup or runner stopped (bad revision, port 3000 busy, npm/Chromium install,
+# runner failed before a test ran): NO verdict, fix and rerun.
+# Set APP_REV when you run the pipeline (Build > Pipelines > New pipeline > Variables) to test another revision.
+image: node:22
+
+variables:
+  APP_REV: "66b0fbd3d13bdbd8265cbe3a412b2424f2e0557b"
+
+release-check:
+  stage: test
+  script:
+    - echo "Testing app revision $APP_REV"
+    - npm install --no-audit --no-fund
+    - npx playwright install --with-deps chromium
+    - chmod +x run-ai-spec-local.sh
+    - |
+      set +e
+      ./run-ai-spec-local.sh "$APP_REV"
+      rc=$?
+      case "$rc" in
+        0) echo "VERDICT: Ship evidence (exit 0)" ;;
+        1) echo "VERDICT: Hold evidence (exit 1): the test failed on this revision" ;;
+        2|3|4|5) echo "NO VERDICT (exit $rc): setup or runner stopped before a test could fail. Fix and rerun." ;;
+        *) echo "NO VERDICT (exit $rc): unexpected setup failure" ;;
+      esac
+      exit "$rc"
+  artifacts:
+    when: always
+    paths:
+      - .ai-run-*/test-results/**
+      - .ai-run-*/out/**

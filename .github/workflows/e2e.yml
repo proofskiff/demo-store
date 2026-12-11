@@ -31,57 +31,164 @@ jobs:
       CI: "true"
     steps:
       - uses: actions/checkout@v4
+        id: checkout
         with:
           submodules: true
+          fetch-depth: 2   # lets the gate step diff the PR merge commit against its base
+
+      - name: Gate on delivery harness
+        id: gate
+        run: |
+          if [ -f package.json ] && [ -f scripts/stack.sh ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "run=false" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ] && ! git diff --name-only HEAD^1 HEAD | grep -Eq '^(e2e/|scripts/|package\.json$|playwright\.config\.)'; then
+            echo "N/A: no delivery harness in this PR (no root package.json or scripts/stack.sh, and the PR touches no e2e/, scripts/ or package.json). Skipping the remaining steps."
+            exit 0
+          fi
+          echo "::error::Delivery harness is incomplete: root package.json or scripts/stack.sh is missing, but this run needs them (e2e/, scripts/ or package.json changed, or it was started manually)."
+          exit 1
 
       - name: Verify upstream pin and that it is unmodified
+        if: steps.gate.outputs.run == 'true'
         run: |
           test "$(git -C store/upstream rev-parse HEAD)" = "e28c34a1707b413d3af5cf808a683a22c750f729"
           git -C store/upstream diff --quiet HEAD
 
       - uses: pnpm/action-setup@v4
+        if: steps.gate.outputs.run == 'true'
         with:
           version: 10.11.1
       - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
         with:
           node-version: 24   # upstream requires >= 22.23.4
 
       - name: Install upstream (frozen lockfile) and test deps
+        if: steps.gate.outputs.run == 'true'
         run: |
           (cd store/upstream && pnpm install --frozen-lockfile)
           pnpm install --frozen-lockfile
           npx playwright install --with-deps chromium
 
+      - name: Test the PR head named by the ProofSkiff plan (buyer opt-in)
+        # ProofSkiff plans are for the PR head build. The merge commit was only needed for the gate above, and both parents are fetched.
+        if: steps.gate.outputs.run == 'true' && vars.PS_CI_URL != '' && github.event_name == 'pull_request'
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git checkout --detach "$PR_HEAD_SHA"
+          git submodule update --init --recursive
+
+      - name: Fetch the ProofSkiff plan and verify the checkout (buyer opt-in)
+        # Runs only when the repository sets the PS_CI_URL variable. PS_CI_TOKEN comes from the ticket page in /app/ (Owner or Admin).
+        # Vendor ci/buyer-exec-record/{ps_ci_client,verify_checkout,build_result}.py to .github/proofskiff/.
+        # A failure here fails the job (no green run that ProofSkiff never saw) and the reason is shown in the job summary.
+        id: ps_plan
+        if: steps.gate.outputs.run == 'true' && vars.PS_CI_URL != ''
+        env:
+          PS_CI_URL: ${{ vars.PS_CI_URL }}
+          PS_CI_TOKEN: ${{ secrets.PS_CI_TOKEN }}
+          PS_REPO_DIR: ${{ github.workspace }}
+          PS_PLAN_PATH: ${{ runner.temp }}/ps-plan.json
+        run: |
+          python3 -I .github/proofskiff/ps_ci_client.py plan
+          python3 -I .github/proofskiff/ps_ci_client.py verify
+
       - name: Boot stack
+        if: steps.gate.outputs.run == 'true'
         run: scripts/stack.sh up
 
       - name: Suite + 10x screen + evidence
+        id: suite
+        if: steps.gate.outputs.run == 'true'
         run: scripts/evidence.sh
 
+      - name: Declare tested commit (read by ProofSkiff)
+        # Runs after the build and the suite, so Built-SHA is read from the tree that was actually built and tested.
+        if: always() && steps.gate.outputs.run == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          CHECKOUT_SHA: ${{ steps.checkout.outputs.commit }}
+        run: |
+          built_sha="$(git rev-parse HEAD)"
+          if [ -n "$BASE_SHA" ]; then kind=merge; else kind=head; fi
+          {
+            echo "ProofSkiff-Declaration-Begin"
+            echo "Checkout-SHA: $CHECKOUT_SHA"
+            echo "Built-SHA: $built_sha"
+            echo "Checkout-Kind: $kind"
+            echo "Base-SHA: ${BASE_SHA:-none}"
+            echo "ProofSkiff-Declaration-End"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Report the run to the ProofSkiff ticket (buyer opt-in)
+        # Only after the plan was fetched and the checkout verified. This step fails when ProofSkiff refuses the result
+        # (superseded plan, wrong checkout or cases) or cannot be reached, and says why in the job summary.
+        id: ps_report
+        if: always() && steps.gate.outputs.run == 'true' && vars.PS_CI_URL != '' && steps.ps_plan.outcome == 'success'
+        env:
+          PS_CI_URL: ${{ vars.PS_CI_URL }}
+          PS_CI_TOKEN: ${{ secrets.PS_CI_TOKEN }}
+          PS_PLAN_PATH: ${{ runner.temp }}/ps-plan.json
+          PS_RESULT_PATH: ${{ runner.temp }}/ps-result.json
+          SUITE_OUTCOME: ${{ steps.suite.outcome }}
+          CHECKOUT_SHA: ${{ github.event.pull_request.head.sha || steps.checkout.outputs.commit }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          export BUILT_SHA="$(git rev-parse HEAD)"
+          python3 -I .github/proofskiff/build_result.py
+          python3 -I .github/proofskiff/ps_ci_client.py result
+
       - name: Upstream still unmodified after the run
-        if: always()
+        if: always() && steps.gate.outputs.run == 'true'
         run: git -C store/upstream diff --quiet HEAD && git -C store/upstream status --porcelain --untracked-files=no
 
       - name: Upload evidence
-        if: always()
+        if: always() && steps.gate.outputs.run == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: evidence
           path: evidence/
           retention-days: 30
 
-      - name: Upload exact results.json (the file the run wrote, unsanitised copy not used)
-        if: always()
+      - name: Seal the evidence into the ProofSkiff handoff archive (buyer opt-in)
+        # Packs evidence/ into ps-handoff/<name>.tar.gz (deterministic; manifest names the plan's tested SHA, plan_digest, run id and attempt)
+        # and writes <name>.tar.gz.sha256. Vendor ci/buyer-exec-record/make_seal.py to .github/proofskiff/.
+        id: ps_make_seal
+        if: always() && steps.gate.outputs.run == 'true' && vars.PS_CI_URL != '' && steps.ps_plan.outcome == 'success'
+        env:
+          PS_PLAN_PATH: ${{ runner.temp }}/ps-plan.json
+          PS_EVIDENCE_DIR: ${{ github.workspace }}/evidence
+          PS_SEALED_SRC: ${{ github.workspace }}/ps-handoff
+        run: python3 -I .github/proofskiff/make_seal.py
+
+      - name: Stage the sealed ProofSkiff package with its sidecar (buyer opt-in)
+        # The sealed handoff archive (<name>.tar.gz) and its <name>.tar.gz.sha256 must upload together. A missing sidecar or a seal that does
+        # not match the archive fails this step; no archive at all only warns (a paid ProofSkiff check then ends No verdict, nothing charged).
+        # Vendor ci/buyer-exec-record/stage_sealed.py to .github/proofskiff/. Point PS_SEALED_SRC at the folder the sealing step writes to.
+        id: ps_seal
+        if: always() && steps.gate.outputs.run == 'true' && vars.PS_CI_URL != ''
+        env:
+          PS_SEALED_SRC: ${{ github.workspace }}/ps-handoff
+          PS_SEALED_OUT: ${{ runner.temp }}/ps-sealed-upload
+        run: python3 -I .github/proofskiff/stage_sealed.py
+
+      - name: Upload the sealed package and sidecar together (buyer opt-in)
+        if: always() && steps.ps_seal.outputs.staged == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: results-json
-          path: test-results/results.json
+          name: proofskiff-sealed
+          path: ${{ runner.temp }}/ps-sealed-upload/
+          if-no-files-found: error
           retention-days: 30
 
       - name: Stack logs on failure
-        if: failure()
+        if: failure() && steps.gate.outputs.run == 'true'
         run: tail -n 80 .run/*.log || true
 
       - name: Stop stack
-        if: always()
+        if: always() && steps.gate.outputs.run == 'true'
         run: scripts/stack.sh down

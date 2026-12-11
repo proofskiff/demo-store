@@ -78,7 +78,13 @@ jobs:
 
       - name: Suite + 10x screen + evidence
         if: steps.gate.outputs.run == 'true'
-        run: scripts/evidence.sh
+        run: |
+          rc=0
+          scripts/evidence.sh || rc=$?
+          # runner exit code, recorded for the bundle (read by ProofSkiff as rc=)
+          mkdir -p evidence
+          echo "sha=${GITHUB_SHA} run_id=${GITHUB_RUN_ID} attempt=${GITHUB_RUN_ATTEMPT} rc=${rc}" > evidence/result.txt
+          exit $rc
 
       - name: Redact report (drop embedded git diff, redact emails)
         id: redact
@@ -127,6 +133,7 @@ jobs:
           cp evidence/screenshots/*.png bundle/screenshots/
           cp evidence/results.json bundle/journeys-results.json
           python3 -I -X utf8 scripts/redact_report.py bundle/journeys-results.json
+          cp evidence/result.txt bundle/result.txt
           cp evidence/10x/run.log bundle/10x-run.log; cp evidence/run.log bundle/run.log
           python3 -I -X utf8 scripts/redact_report.py bundle/10x-run.log bundle/run.log
       - name: ProofSkiff scrub (before bundle upload)
@@ -144,6 +151,7 @@ jobs:
             bundle/journeys-results.json
             bundle/10x-run.log
             bundle/run.log
+            bundle/result.txt
             bundle/screenshots/
           if-no-files-found: error
           retention-days: 30

@@ -1,0 +1,24 @@
+# AI-authored spec for the no-CI checkout example
+
+The exact spec a model wrote (claude-sonnet-5-5, one call, zero repairs, $0.0161) from only `server.js`, `playwright.config.js` and the criterion in `NO-CI-EXAMPLE.md`. It is published unedited. The original `tests/double-submit.spec.js` and the seeded-bug branch are unchanged.
+
+- Spec: `ai-authored/checkout-double-submit.generated.spec.js`
+- SHA-256: `bb22bbe4277af60b8048e5ae59d425735f6818f3d6743f30c8d66dd87cec9b07`
+- Config: `playwright.ai.config.js` (same as `playwright.config.js` except `testDir`)
+
+## Run it against a pinned app revision
+Needs git, tar and Docker. From a fresh clone of this branch:
+
+```
+./run-ai-spec.sh 66b0fbd3d13bdbd8265cbe3a412b2424f2e0557b   # baseline
+./run-ai-spec.sh b6cfd89b8eae0cc6845f2fe0b2ad94f2cb93d9a8   # seeded bug (no-ci-example-bug)
+```
+
+The script exports that app revision, adds only the spec and config, drops the original `tests/` so only the AI spec runs, and runs it in the same Playwright container as the original. Exit 0 = pass (Ship), non-zero = fail (Hold). Evidence lands in `.ai-run-<sha7>/out`.
+
+| App SHA | Result | Exit |
+|---|---|---|
+| `66b0fbd3d13bdbd8265cbe3a412b2424f2e0557b` | 1 passed | 0 |
+| `b6cfd89b8eae0cc6845f2fe0b2ad94f2cb93d9a8` | 1 failed at `expect(ids[0]).toBe(ids[1])`: expected "2", received "1" (two posts of one token made two orders) | 1 |
+
+Limit: the failure stops before the spec's order-count and payment-count assertions, so those did not run on the seeded build. One run per revision on one machine.

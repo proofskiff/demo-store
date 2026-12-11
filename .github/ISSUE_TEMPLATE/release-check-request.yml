@@ -6,7 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        ProofSkiff is an AI-delivered release QA service. Describe one check you run before a release. A made-up or simplified example is fine.
+        **This issue is PUBLIC. Describe only synthetic or already-public examples.**
+
+        Release criteria, private links, customer data and evidence belong in the private walkthrough: [book a free 20-minute walkthrough](https://proofskiff.com/book/).
   - type: dropdown
     id: flow
     attributes:
@@ -19,21 +21,31 @@ body:
         - Other
     validations:
       required: true
-  - type: textarea
-    id: hold
+  - type: dropdown
+    id: hold_category
     attributes:
-      label: What would make you hold the release?
-      description: The failure or result that would make you stop a release.
-    validations:
-      required: true
-  - type: textarea
+      label: What kind of failure would make you hold the release? (optional)
+      description: A broad category only. Details go in the private walkthrough.
+      options:
+        - Wrong amounts or totals
+        - Duplicate or missing orders
+        - Payment or refund errors
+        - Stock or inventory mismatch
+        - Broken admin or fulfilment step
+        - Other
+  - type: input
+    id: hold_note
+    attributes:
+      label: Optional short note on that (one line, no private details)
+  - type: input
     id: today
     attributes:
-      label: How do you test it today?
+      label: How do you test it today? (optional, one line)
+      placeholder: "Manually in staging, about weekly"
   - type: input
     id: minutes
     attributes:
-      label: Hands-on minutes the same check took on your last release
+      label: Hands-on minutes the same check took on your last release (optional)
       description: A number of minutes, for example 45.
       placeholder: "45"
   - type: dropdown

@@ -1,0 +1,8 @@
+{
+  "name": "subscriptions-demo",
+  "private": true,
+  "type": "module",
+  "description": "Synthetic ProofSkiff demo: Stripe subscription upgrade, downgrade and cancel with a plan gate",
+  "scripts": { "test": "playwright test" },
+  "devDependencies": { "@playwright/test": "1.65.2" }
+}

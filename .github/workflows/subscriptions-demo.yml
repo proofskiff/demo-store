@@ -1,0 +1,18 @@
+name: subscriptions-demo
+on:
+  pull_request:
+    paths: ['subscriptions-demo/**', '.github/workflows/subscriptions-demo.yml']
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: subscriptions-demo } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Plan-gate checks against the mock Stripe
+        run: npx playwright test

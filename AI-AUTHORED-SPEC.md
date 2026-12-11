@@ -22,3 +22,15 @@ The script exports that app revision, adds only the spec and config, drops the o
 | `b6cfd89b8eae0cc6845f2fe0b2ad94f2cb93d9a8` | 1 failed at `expect(ids[0]).toBe(ids[1])`: expected "2", received "1" (two posts of one token made two orders) | 1 |
 
 Limit: the failure stops before the spec's order-count and payment-count assertions, so those did not run on the seeded build. One run per revision on one machine.
+
+## Run without Docker (Windows, macOS, Linux)
+Needs git, tar, Node 24 and npm; nothing else. On Windows use Git Bash (tar ships with Windows 11). From a fresh clone of this branch:
+
+```
+./run-ai-spec-local.sh 66b0fbd3d13bdbd8265cbe3a412b2424f2e0557b   # baseline
+./run-ai-spec-local.sh b6cfd89b8eae0cc6845f2fe0b2ad94f2cb93d9a8   # seeded bug
+```
+
+It is `run-ai-spec.sh` with the `docker compose` line replaced by `npm install`, `npx playwright install chromium` (about a 124 MB download) and `npx playwright test -c playwright.ai.config.js`. The config starts `node server.js` on port 3000 itself, so keep that port free. No model calls are made. Exit 0 = pass (Ship), non-zero = fail (Hold). Setup took about 30 s, and each run 3-5 s. The Docker image build took about 5 minutes.
+
+If the first run fails before any test code with `browserType.launch: spawn UNKNOWN`, rerun once. We saw this one time on Windows 11 and the same revision passed on both reruns. Tested on Windows 11 with Node 24.20.0, npm 11.19.0 and Playwright 1.65.2 only.

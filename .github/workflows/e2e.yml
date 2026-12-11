@@ -74,7 +74,7 @@ jobs:
 
       - name: Boot stack
         if: steps.gate.outputs.run == 'true'
-        run: scripts/stack.sh up
+        run: BACKEND_NODE_ENV=development scripts/stack.sh up   # the admin spec needs the admin UI served (not the production build)
 
       - name: Suite + 10x screen + evidence
         if: steps.gate.outputs.run == 'true'

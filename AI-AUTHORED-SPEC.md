@@ -3,7 +3,7 @@
 The exact spec a model wrote (claude-sonnet-5-5, one call, zero repairs, $0.0161) from only `server.js`, `playwright.config.js` and the criterion in `NO-CI-EXAMPLE.md`. It is published unedited. The original `tests/double-submit.spec.js` and the seeded-bug branch are unchanged.
 
 - Spec: `ai-authored/checkout-double-submit.generated.spec.js`
-- SHA-256: `bb22bbe4277af60b8048e5ae59d425735f6818f3d6743f30c8d66dd87cec9b07`
+- SHA-256 (as published, LF line endings): `e7a3496237b994f3280e77fe1edc8be1711548ad0db2550e6b9dd98bfd35feb5`. The original file in the ProofSkiff job folder has CRLF endings (SHA-256 `bb22bbe4277af60b8048e5ae59d425735f6818f3d6743f30c8d66dd87cec9b07`); the content is otherwise identical.
 - Config: `playwright.ai.config.js` (same as `playwright.config.js` except `testDir`)
 
 ## Run it against a pinned app revision

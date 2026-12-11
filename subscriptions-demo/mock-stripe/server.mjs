@@ -1,5 +1,5 @@
 // Minimal Stripe test-mode stand-in at the HTTP boundary for the subscription demo.
-// Implements only: POST /v1/customers, POST /v1/subscriptions, GET /v1/subscriptions,
+// Implements only: POST /v1/customers, POST /v1/subscriptions, GET /v1/subscriptions, GET /v1/subscriptions/:id,
 // POST /v1/subscriptions/:id (change price), DELETE /v1/subscriptions/:id (cancel).
 // NOT verified against real Stripe test mode in this demo (see README).
 import http from 'node:http';
@@ -32,6 +32,7 @@ http.createServer(async (req, res) => {
     const data = [...subs.values()].filter((s) => (!p.customer || s.customer === p.customer) && (p.status === 'all' || s.status !== 'canceled'));
     return json(res, 200, { object: 'list', data: data.map(view) });
   }
+  if (m && req.method === 'GET') { const s = subs.get(m[1]); return s ? json(res, 200, view(s)) : json(res, 404, { error: { message: 'No such subscription' } }); }
   if (m && req.method === 'POST') {
     const s = subs.get(m[1]); if (!s) return json(res, 404, { error: { message: 'No such subscription' } });
     if (s.status === 'canceled') return json(res, 400, { error: { message: 'A canceled subscription can only update its metadata.' } });

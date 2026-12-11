@@ -13,8 +13,16 @@
 
 Stacked on PR #11 (payments-demo). Same approach: the app talks to Stripe over HTTP, and CI uses `mock-stripe/`, **a mock of Stripe at the HTTP boundary** (customers and subscriptions only).
 
-## Not verified against real Stripe
-Unlike PR #11, this demo was **not** run against real Stripe test mode. The mock's call shapes (create, update price, delete, list with `status=all`) follow Stripe's documented subscription API but may differ in detail (for example real prices must exist first, and proration is ignored here).
+## Real Stripe test mode
+Also run once against real Stripe **test mode** (Dec 11, 2026): the four checks passed on the correct code, and `DEFECT=downgrade-keeps-unlocked` failed only the downgrade check. Results are in a PR comment. Two differences from the mock: real prices must exist first (`live/setup.mjs` creates a $0 and a $49/month price), and a real upgrade to a paid price needs a payment method, so live runs attach Stripe's `pm_card_visa` test method. `live/cleanup.mjs` deletes the tagged test customers and archives the prices. Live mode is off unless `STRIPE_API_BASE` is set; CI stays on the mock.
+
+```
+export STRIPE_SECRET_KEY=sk_test_...   # test keys only; the scripts refuse anything else
+eval $(node live/setup.mjs | sed 's/^/export /')
+STRIPE_API_BASE=https://api.stripe.com DEMO_RUN_ID=myrun npx playwright test
+DEMO_RUN_ID=myrun PRODUCT=$PRODUCT node live/cleanup.mjs
+```
+Still not covered: webhooks, proration, failed renewals, trials, period-end timing, test clocks.
 
 ## Run it
 ```

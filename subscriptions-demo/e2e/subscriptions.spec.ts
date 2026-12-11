@@ -1,8 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
 
 // Stripe is read through the same HTTP API the app uses (mock Stripe in this demo).
-const STRIPE = 'http://127.0.0.1:4201';
-const KEY = 'sk_test_mock';
+const STRIPE = process.env.STRIPE_API_BASE || 'http://127.0.0.1:4201';
+const KEY = process.env.STRIPE_SECRET_KEY || 'sk_test_mock';
+const PRICE_FREE = process.env.PRICE_FREE || 'price_free';
+const PRICE_PRO = process.env.PRICE_PRO || 'price_pro';
 async function subs(customer: string): Promise<any[]> {
   const r = await fetch(`${STRIPE}/v1/subscriptions?customer=${customer}&status=all`, { headers: { Authorization: `Bearer ${KEY}` } });
   return (await r.json()).data;
@@ -10,10 +12,9 @@ async function subs(customer: string): Promise<any[]> {
 // The customer id is not shown in the UI, so find the account's subscription through the page's sub id.
 async function records(page: Page): Promise<any[]> {
   const subId = (await page.getByTestId('sub').textContent())!;
-  const r = await fetch(`${STRIPE}/v1/subscriptions?status=all`, { headers: { Authorization: `Bearer ${KEY}` } });
-  const all = (await r.json()).data as any[];
-  const mine = all.find((s) => s.id === subId);
-  return mine ? subs(mine.customer) : [];
+  const r = await fetch(`${STRIPE}/v1/subscriptions/${subId}`, { headers: { Authorization: `Bearer ${KEY}` } });
+  const mine = await r.json();
+  return mine.customer ? subs(mine.customer) : [];
 }
 const plan = (p: Page) => p.getByTestId('plan');
 async function signup(page: Page) {
@@ -30,7 +31,7 @@ test('signup: Free plan, feature locked, exactly one $0 subscription', async ({ 
   const r = await records(page);
   expect(r).toHaveLength(1);
   expect(r[0]).toMatchObject({ status: 'active' });
-  expect(r[0].items.data[0].price.id).toBe('price_free');
+  expect(r[0].items.data[0].price.id).toBe(PRICE_FREE);
 });
 
 test('upgrade Free to Pro unlocks the feature and keeps exactly one subscription', async ({ page }) => {
@@ -42,7 +43,7 @@ test('upgrade Free to Pro unlocks the feature and keeps exactly one subscription
   const r = await records(page);
   expect(r).toHaveLength(1);
   expect(r[0]).toMatchObject({ status: 'active' });
-  expect(r[0].items.data[0].price.id).toBe('price_pro');
+  expect(r[0].items.data[0].price.id).toBe(PRICE_PRO);
 });
 
 test('downgrade Pro to Free relocks the feature immediately and keeps exactly one subscription', async ({ page }) => {
@@ -56,7 +57,7 @@ test('downgrade Pro to Free relocks the feature immediately and keeps exactly on
   const r = await records(page);
   expect(r).toHaveLength(1);
   expect(r[0]).toMatchObject({ status: 'active' });
-  expect(r[0].items.data[0].price.id).toBe('price_free');
+  expect(r[0].items.data[0].price.id).toBe(PRICE_FREE);
 });
 
 test('cancel removes paid access immediately and leaves exactly one (canceled) subscription', async ({ page }) => {

@@ -8,7 +8,9 @@ const STRIPE = (process.env.STRIPE_API_BASE || 'https://api.stripe.com').replace
 const KEY = process.env.STRIPE_SECRET_KEY || 'sk_test_mock';
 // Seeded defects: 'downgrade-keeps-unlocked' (Stripe changes, feature stays unlocked); 'upgrade-duplicates' (upgrade creates a 2nd subscription).
 const DEFECT = process.env.DEFECT || '';
-const PRICE = { free: 'price_free', pro: 'price_pro' };
+// Mock uses fixed ids; real test mode needs real price ids (see live/setup.mjs).
+const PRICE = { free: process.env.PRICE_FREE || 'price_free', pro: process.env.PRICE_PRO || 'price_pro' };
+const RUN = process.env.DEMO_RUN_ID || '';
 const accounts = new Map(); // id -> {id, customer, subscription, plan: 'free'|'pro'|'none', message}
 
 async function stripe(method, path, params) {
@@ -46,7 +48,7 @@ http.createServer(async (req, res) => {
 <form method="post" action="/accounts"><button type="submit" data-testid="signup">Sign up (Free)</button></form>`));
     }
     if (u.pathname === '/accounts' && req.method === 'POST') {
-      const c = await stripe('POST', '/v1/customers', { email: 'synthetic@example.test' });
+      const c = await stripe('POST', '/v1/customers', { email: 'synthetic@example.test', ...(RUN ? { 'metadata[proofskiff_demo_run]': RUN, payment_method: 'pm_card_visa', 'invoice_settings[default_payment_method]': 'pm_card_visa' } : {}) });
       const s = await stripe('POST', '/v1/subscriptions', { customer: c.json.id, 'items[0][price]': PRICE.free });
       const a = { id: 'acct_' + crypto.randomBytes(4).toString('hex'), customer: c.json.id, subscription: s.json.id, plan: 'free' };
       accounts.set(a.id, a); return redirect(res, `/accounts/${a.id}`);

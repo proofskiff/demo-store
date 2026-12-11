@@ -42,6 +42,8 @@ If the first run fails before any test code with `browserType.launch: spawn UNKN
 | 1 | Test failed (Hold evidence): the seeded assertion failure | seeded `b6cfd89...`, port 3000 free |
 | 2 | Setup stopped: the revision could not be fetched. No test ran and there is no release verdict | `deadbeef` |
 | 3 | Setup stopped: port 3000 is already in use. No test ran and there is no release verdict | any revision with port 3000 busy |
+| 4 | Setup stopped: `npm install` or the Chromium install failed. No test ran and there is no release verdict | stubbed install failure (not a real network failure) |
+| 5 | Runner stopped before any test failed (for example the server did not start, no JSON report). No release verdict | stubbed runner exit 1 with no report (the real server-won't-start case is untested) |
 
 Exit 2 and 3 are setup exits, and 4 (npm or Chromium install failed) and 5 (the runner failed before any test failed, for example the server did not start) also give no verdict. Hold (1) is returned only when the JSON report shows a test that ran and failed. Fix the cause and rerun. Only 0 and 1 say anything about the build. Checked on Windows 11 Git Bash with the script at commit `3ae7ae3`; Linux and macOS are not covered here.
 

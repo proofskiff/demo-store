@@ -127,6 +127,8 @@ jobs:
           cp evidence/screenshots/*.png bundle/screenshots/
           cp evidence/results.json bundle/journeys-results.json
           python3 -I -X utf8 scripts/redact_report.py bundle/journeys-results.json
+          cp evidence/10x/run.log bundle/10x-run.log; cp evidence/run.log bundle/run.log
+          python3 -I -X utf8 scripts/redact_report.py bundle/10x-run.log bundle/run.log
       - name: ProofSkiff scrub (before bundle upload)
         id: scrub2
         if: always() && steps.stage.outcome == 'success'
@@ -140,6 +142,8 @@ jobs:
             bundle/report.json
             bundle/exec-record.json
             bundle/journeys-results.json
+            bundle/10x-run.log
+            bundle/run.log
             bundle/screenshots/
           if-no-files-found: error
           retention-days: 30

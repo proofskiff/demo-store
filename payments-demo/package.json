@@ -1,0 +1,12 @@
+{
+  "name": "payments-demo",
+  "private": true,
+  "type": "module",
+  "description": "Synthetic ProofSkiff demo: Stripe test-mode payment outcomes and refund checks",
+  "scripts": {
+    "test": "playwright test",
+    "mock": "node mock-stripe/server.mjs",
+    "app": "node app/server.mjs"
+  },
+  "devDependencies": { "@playwright/test": "1.65.2" }
+}

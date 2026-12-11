@@ -1,0 +1,83 @@
+name: Request a free release-check walkthrough
+description: Tell us about one release check your team does by hand. ProofSkiff replies here.
+title: "Release check: "
+labels: ["release-check-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is PUBLIC. Describe only synthetic or already-public examples.**
+
+        Release criteria, private links, customer data and evidence belong in the private walkthrough: [book a free 20-minute walkthrough](https://proofskiff.com/book/).
+  - type: dropdown
+    id: flow
+    attributes:
+      label: Which flow is it?
+      options:
+        - Checkout
+        - Billing or subscriptions
+        - Orders or fulfilment
+        - Inventory
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: hold_category
+    attributes:
+      label: What kind of failure would make you hold the release? (optional)
+      description: A broad category only. Details go in the private walkthrough.
+      options:
+        - Wrong amounts or totals
+        - Duplicate or missing orders
+        - Payment or refund errors
+        - Stock or inventory mismatch
+        - Broken admin or fulfilment step
+        - Other
+  - type: input
+    id: hold_note
+    attributes:
+      label: Optional short note on that (one line, no private details)
+  - type: input
+    id: today
+    attributes:
+      label: How do you test it today? (optional, one line)
+      placeholder: "Manually in staging, about weekly"
+  - type: input
+    id: minutes
+    attributes:
+      label: Hands-on minutes the same check took on your last release (optional)
+      description: A number of minutes, for example 45.
+      placeholder: "45"
+  - type: dropdown
+    id: ci
+    attributes:
+      label: CI tool
+      options:
+        - GitHub Actions
+        - Bitbucket Pipelines
+        - GitLab CI
+        - None or other
+  - type: dropdown
+    id: team_size
+    attributes:
+      label: Team size
+      options:
+        - Just me
+        - 2-5
+        - 6-15
+        - 16-50
+        - More than 50
+  - type: dropdown
+    id: us_based
+    attributes:
+      label: Is your team US-based?
+      options:
+        - "Yes"
+        - "No"
+  - type: checkboxes
+    id: ack
+    attributes:
+      label: Before you submit
+      options:
+        - label: "Don't paste secrets, customer data or private code. ProofSkiff will reply here and may suggest a 20-min walkthrough."
+          required: true

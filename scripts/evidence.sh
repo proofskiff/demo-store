@@ -23,10 +23,17 @@ if [ "${SKIP_10X:-0}" != 1 ]; then
   echo "[evidence] 10x flakiness screen..."
   mkdir -p evidence/10x
   PW_JSON_OUT=test-results/results-10x.json PW_HTML_OUT=test-results/html-10x \
-    npx playwright test --repeat-each=10 --retries=0 --output test-results/10x-artifacts \
+    npx playwright test --repeat-each=10 --retries=0 --project=meta --project=journeys --output test-results/10x-artifacts \
     >evidence/10x/run.log 2>&1 || rc=1
   tail -3 evidence/10x/run.log
   rm -rf test-results/10x-artifacts test-results/html-10x test-results/twin-proofs
+  # The admin flow edits one shared order/inventory item, so its repeats run one at a time (parallel repeats collide).
+  echo "[evidence] admin flow 3x serial screen..."
+  PW_JSON_OUT=test-results/results-10x-admin.json PW_HTML_OUT=test-results/html-10x-admin \
+    npx playwright test --project=admin --repeat-each=3 --retries=0 --workers=1 --output test-results/10x-admin-artifacts \
+    >evidence/10x/admin.log 2>&1 || rc=1
+  tail -3 evidence/10x/admin.log
+  rm -rf test-results/10x-admin-artifacts test-results/html-10x-admin
 fi
 
 echo "[evidence] normal run..."

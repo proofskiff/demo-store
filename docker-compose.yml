@@ -1,0 +1,7 @@
+services:
+  test:
+    build: .
+    init: true
+    environment: [PW_JSON=/out/report.json, PW_OUT=/out/artifacts]
+    volumes: ["${OUT_DIR:-./out}:/out"]
+    command: ["npx","playwright","test"]

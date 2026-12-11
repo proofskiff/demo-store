@@ -77,6 +77,12 @@ jobs:
           path: test-results/admin-flow/
           retention-days: 30
 
+      - name: Emit ProofSkiff execution record
+        if: always() && steps.gate.outputs.run == 'true' && hashFiles('test-results/results.json') != ''
+        uses: ./.github/actions/emit-exec-record
+        with:
+          report-path: test-results/results.json
+
       - name: Declare tested commit (read by ProofSkiff)
         # Runs after the build and the suite, so Built-SHA is read from the tree that was actually built and tested.
         if: always()

@@ -1,0 +1,13 @@
+# Disposable runner for the guide specs. Always pass a project name:
+#   docker compose -p pskf-guides -f e2e/docker-compose.yml up -d
+# Postgres runs INSIDE the runner container (scripts/stack.sh starts it), so no db service is defined.
+# A separate Postgres container made Medusa migrations time out (Knex pool) when this was tried.
+services:
+  runner:
+    image: node:22-bookworm   # any image with Node 22+, pnpm (corepack), git, postgresql server + client and Playwright's Chromium deps
+    init: true
+    working_dir: /work
+    command: ["sleep", "infinity"]
+    environment:
+      CI: "true"
+      BACKEND_NODE_ENV: development

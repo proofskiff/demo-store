@@ -13,7 +13,7 @@
 const BACKEND = process.env.MEDUSA_BACKEND_URL || "http://localhost:9000";
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@example.test";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "demo-admin-password";
-const CUSTOMER_EMAIL = process.env.SEED_CUSTOMER_EMAIL || "history-buyer@proofskiff.test";
+const CUSTOMER_EMAIL = process.env.SEED_CUSTOMER_EMAIL || "history-buyer@example.test";
 const CUSTOMER_PASSWORD = process.env.SEED_CUSTOMER_PASSWORD || "demo-customer-password";
 const SEED_OUT = process.env.SEED_OUT;
 

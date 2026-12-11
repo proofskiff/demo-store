@@ -23,5 +23,5 @@ export const storageStatePath = (i: number) => path.join(AUTH_DIR, `customer-${i
 export const customersFile = path.join(AUTH_DIR, "customers.json");
 
 export function uniqueEmail(prefix: string) {
-  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}@proofskiff.test`;
+  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}@example.test`;
 }

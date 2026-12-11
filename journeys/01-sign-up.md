@@ -6,7 +6,7 @@
 A first-time visitor can register and is signed in straight away.
 
 ## Test data
-- Unique email per run: `signup-<random>@proofskiff.test`
+- Unique email per run: `signup-<random>@example.test`
 - First name `Ada`, last name `Signup`
 - Throwaway password for this disposable demo database (never written to evidence)
 - Email verification is off, which is the Medusa default for this starter

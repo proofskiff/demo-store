@@ -6,7 +6,7 @@
 A customer can complete checkout and gets a clear order confirmation.
 
 ## Test data
-- Signed-in seeded customer (one per test worker: `buyer-<n>@proofskiff.test`). The login happens once in the setup project.
+- Signed-in seeded customer (one per test worker: `buyer-<n>@example.test`). The login happens once in the setup project.
 - Address: 1 Demo Street, Austin, TX 78701, US
 - Shipping: **Free Shipping** ($0.00)
 - Payment: **Manual Payment** (`pp_system_default`, Medusa's system default). No real payment provider, no Stripe.

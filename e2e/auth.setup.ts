@@ -35,7 +35,7 @@ setup("log in one seeded customer per worker", async ({ browser }) => {
   fs.mkdirSync(AUTH_DIR, { recursive: true });
   const customers = [];
   for (let i = 0; i < WORKERS; i++) {
-    const email = `buyer-${i}@proofskiff.test`;
+    const email = `buyer-${i}@example.test`;
     const firstName = "Buyer";
     const lastName = `Worker${i}`;
     const id = await ensureCustomer(email, firstName, lastName);

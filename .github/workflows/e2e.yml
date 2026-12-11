@@ -90,7 +90,7 @@ jobs:
         run: python3 -I -X utf8 .proofskiff/scrub_upload.py test-results/results.json --require test-results/results.json
       - name: Emit ProofSkiff execution record
         if: always() && steps.scrub1.outcome == 'success'
-        uses: ./.github/actions/emit-exec-record
+        uses: proofskiff/demo-store/.github/actions/exec-record@1b437aa461602269c2dac3d64168b0ac777652e1  # pinned by full commit SHA
         with:
           report-path: test-results/results.json
 

@@ -31,6 +31,16 @@ Needs git, tar, Node 24 and npm; nothing else. On Windows use Git Bash (tar ship
 ./run-ai-spec-local.sh b6cfd89b8eae0cc6845f2fe0b2ad94f2cb93d9a8   # seeded bug
 ```
 
-It is `run-ai-spec.sh` with the `docker compose` line replaced by `npm install`, `npx playwright install chromium` (about a 124 MB download) and `npx playwright test -c playwright.ai.config.js`. The config starts `node server.js` on port 3000 itself, so keep that port free. No model calls are made. Exit 0 = pass (Ship), non-zero = fail (Hold). Setup took about 30 s, and each run 3-5 s. The Docker image build took about 5 minutes.
+It is `run-ai-spec.sh` with the `docker compose` line replaced by `npm install`, `npx playwright install chromium` (about a 124 MB download) and `npx playwright test -c playwright.ai.config.js`. The config starts `node server.js` on port 3000 itself, so keep that port free. No model calls are made. See the exit codes below. Setup took about 30 s, and each run 3-5 s. The Docker image build took about 5 minutes.
 
 If the first run fails before any test code with `browserType.launch: spawn UNKNOWN`, rerun once. We saw this one time on Windows 11 and the same revision passed on both reruns. Tested on Windows 11 with Node 24.20.0, npm 11.19.0 and Playwright 1.65.2 only.
+
+### Exit codes (Windows Git Bash, tested)
+| Exit | Meaning | Tested case |
+|---|---|---|
+| 0 | Test passed (Ship evidence) | baseline `66b0fbd...`, port 3000 free |
+| 1 | Test failed (Hold evidence): the seeded assertion failure | seeded `b6cfd89...`, port 3000 free |
+| 2 | Setup stopped: the revision could not be fetched. No test ran and there is no release verdict | `deadbeef` |
+| 3 | Setup stopped: port 3000 is already in use. No test ran and there is no release verdict | any revision with port 3000 busy |
+
+Exit 2 and 3 are setup exits. Fix the cause and rerun. Only 0 and 1 say anything about the build. Checked on Windows 11 Git Bash with the script at commit `3ae7ae3`; Linux and macOS are not covered here.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run the AI-authored spec locally (no Docker) against any pinned app revision (full SHA).
 # Usage: ./run-ai-spec-local.sh <full-app-sha>     Needs git, tar, Node, npm. No Docker.
-# Exit: 0 = pass (Ship), 1 = seeded/confirmed test failure (Hold), 2/3/4/5 = setup or runner stopped, NO verdict.
+# Exit: 0 = pass (Ship), 1 = seeded/confirmed test failure (Hold), 2/3/4/5 = setup or runner stopped, NO verdict (4 includes Chromium unable to start).
 set -u
 rev=${1:?usage: run-ai-spec.sh <full-app-sha>}
 here=$(cd "$(dirname "$0")" && pwd)
@@ -21,6 +21,9 @@ cd "$work"
 # Setup failures (npm, browser download) must never look like a failed test: exit 4, no verdict.
 ${PSRUN_NPM:-npm} install --no-audit --no-fund || { echo "Setup failed (npm install). No test was run, so this is neither Ship nor Hold." >&2; exit 4; }
 ${PSRUN_NPX:-npx} playwright install chromium || { echo "Setup failed (Chromium install). No test was run, so this is neither Ship nor Hold." >&2; exit 4; }
+# Preflight: Chromium must be able to start. Missing system libraries (common on Linux) would otherwise fail the test and read as Hold.
+${PSRUN_NODE:-node} -e "const {chromium}=require('@playwright/test');chromium.launch().then(b=>b.close()).then(()=>process.exit(0),e=>{console.error(String(e.message||e).split('\n')[0]);process.exit(1)})" || {
+  echo "Chromium can't start on this machine (missing system libraries?). On Linux run: npx playwright install --with-deps chromium. No test was run, so this is neither Ship nor Hold." >&2; exit 4; }
 rm -f test-results/report.json
 OUT_DIR="$work/out" ${PSRUN_NPX:-npx} playwright test -c playwright.ai.config.js
 rc=$?

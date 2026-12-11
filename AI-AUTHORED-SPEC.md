@@ -44,3 +44,8 @@ If the first run fails before any test code with `browserType.launch: spawn UNKN
 | 3 | Setup stopped: port 3000 is already in use. No test ran and there is no release verdict | any revision with port 3000 busy |
 
 Exit 2 and 3 are setup exits. Fix the cause and rerun. Only 0 and 1 say anything about the build. Checked on Windows 11 Git Bash with the script at commit `3ae7ae3`; Linux and macOS are not covered here.
+
+## Run in Bitbucket Pipelines
+`bitbucket-pipelines.yml` runs the same script on `node:22`. The `default` pipeline tests the baseline; the custom pipeline `release-check` (Run pipeline > Custom: release-check) asks for an `APP_REV` variable, the full 40-character SHA to test. The step installs Chromium with `npx playwright install --with-deps chromium`, runs `./run-ai-spec-local.sh "$APP_REV"` and saves `test-results/**`, `playwright-report/**`, `.ai-run-*/test-results/**` and `.ai-run-*/out/**` as artifacts (the script writes evidence under `.ai-run-<sha7>/`; this config makes no `playwright-report/`). The step ends with the script's exit code and logs the meaning: 0 Ship evidence, 1 Hold evidence, 2 or 3 setup stopped, no verdict.
+
+**Status:** the file is validated against Atlassian's published Bitbucket Pipelines JSON schema, and its script lines ran in Git Bash on Windows against the baseline `66b0fbd...` (exit 0). It has **not yet been run on Bitbucket's own runners**, so expect to adjust for runner memory or timing. Bitbucket may not keep artifacts from a failed step; for Hold, read the log.

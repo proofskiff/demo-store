@@ -41,7 +41,7 @@ export STORE_CORS="http://localhost:$SF_PORT,http://127.0.0.1:$SF_PORT"
 export ADMIN_CORS="http://localhost:$BACKEND_PORT,http://127.0.0.1:$BACKEND_PORT"
 export AUTH_CORS="$STORE_CORS,$ADMIN_CORS"
 export MEDUSA_DISABLE_TELEMETRY=true NEXT_TELEMETRY_DISABLED=1 CI="${CI:-true}"
-export ADMIN_EMAIL="${ADMIN_EMAIL:-admin@proofskiff.test}"
+export ADMIN_EMAIL="${ADMIN_EMAIL:-admin@example.test}"
 export ADMIN_PASSWORD="${ADMIN_PASSWORD:-demo-admin-password}"
 
 log() { printf '[stack %s] %s\n' "$(date +%H:%M:%S)" "$*"; }

@@ -7,6 +7,9 @@ rev=${1:?usage: run-ai-spec.sh <full-app-sha>}
 here=$(cd "$(dirname "$0")" && pwd)
 git -C "$here" cat-file -e "$rev^{commit}" 2>/dev/null || git -C "$here" fetch -q origin "$rev" || exit 2
 short=${rev:0:7}
+# The spec starts its own server on port 3000; another listener there would make the result meaningless.
+node -e "const s=require('net').connect(3000,'127.0.0.1');s.on('connect',()=>process.exit(1));s.on('error',()=>process.exit(0))" || {
+  echo "Port 3000 is already in use by another program. Stop it and rerun. No test was run, so this is neither Ship nor Hold." >&2; exit 3; }
 work="$here/.ai-run-$short"
 rm -rf "$work"; mkdir -p "$work/out"
 git -C "$here" archive "$rev" | tar -x -C "$work"

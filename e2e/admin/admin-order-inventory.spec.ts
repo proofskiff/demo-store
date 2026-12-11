@@ -93,9 +93,14 @@ test("admin portal: edit an order, adjust its SKU's stock, verify, sign out", as
   const orderRow = () => admin.locator("table tbody tr").filter({ hasText: new RegExp(`#${orderNumber}(?!\\d)`) }).first();
 
   await step(1, "Sign in to the admin portal", ["URL leaves /login", "sidebar link 'Orders' is visible", "signed-in email shown in the account menu"], "01-signed-in.png", async (p) => {
-    await p.goto(`${ADMIN}/app/login`);
-    await p.locator("input[name=email]").fill(ADMIN_EMAIL);
-    await p.locator("input[name=password]").fill(ADMIN_PASSWORD);
+    await p.goto(`${ADMIN}/app/login`, { waitUntil: "networkidle" });
+    // The admin app can hydrate after the first fill on a cold CI runner and reset the form; retry until the values stick.
+    await expect(async () => {
+      await p.locator("input[name=email]").fill(ADMIN_EMAIL);
+      await p.locator("input[name=password]").fill(ADMIN_PASSWORD);
+      await expect(p.locator("input[name=email]")).toHaveValue(ADMIN_EMAIL);
+      await expect(p.locator("input[name=password]")).toHaveValue(ADMIN_PASSWORD);
+    }).toPass({ timeout: 20_000 });
     await p.getByRole("button", { name: /Continue/ }).click();
     await expect(p).not.toHaveURL(/login/);
     await expect(p.getByRole("link", { name: "Orders" }).first()).toBeVisible();

@@ -1,4 +1,5 @@
 Demo, not client work. Runs the unmodified Medusa DTC Starter (MIT). Not affiliated with Medusa.
+> **Start here:** [PR #9 Ship comment](https://github.com/proofskiff/demo-store/pull/9#issuecomment-7604927705) · [Runnable tax and refund tests](https://github.com/proofskiff/demo-store/tree/runnable-guides) (see `e2e/GUIDES.md`) · [Field Notes](https://proofskiff.com/field-notes/)
 > **[Hosted checkout evidence](https://proofskiff.com/sample-delivery/)** · **[Sample pull request #1](https://github.com/proofskiff/demo-store/pull/1)**
 > **[Live ProofSkiff report on PR #9](https://github.com/proofskiff/demo-store/pull/9#issuecomment-7604927705)** (Ship on the full tested SHA, posted by the ProofSkiff bot) · **[Book a free 20-minute walkthrough](https://proofskiff.com/book/)**
 >

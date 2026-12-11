@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run the AI-authored spec locally (no Docker) against any pinned app revision (full SHA).
 # Usage: ./run-ai-spec-local.sh <full-app-sha>     Needs git, tar, Node, npm. No Docker.
-# Exit code is the test's: 0 = pass (Ship), non-zero = fail (Hold).
+# Exit: 0 = pass (Ship), 1 = seeded/confirmed test failure (Hold), 2/3/4/5 = setup or runner stopped, NO verdict.
 set -u
 rev=${1:?usage: run-ai-spec.sh <full-app-sha>}
 here=$(cd "$(dirname "$0")" && pwd)
@@ -18,7 +18,15 @@ cp "$here/ai-authored/checkout-double-submit.generated.spec.js" "$work/ai-author
 cp "$here/playwright.ai.config.js" "$work/"
 rm -rf "$work/tests"   # only the AI spec runs; the app code is untouched
 cd "$work"
-npm install --no-audit --no-fund && npx playwright install chromium && OUT_DIR="$work/out" npx playwright test -c playwright.ai.config.js
+# Setup failures (npm, browser download) must never look like a failed test: exit 4, no verdict.
+${PSRUN_NPM:-npm} install --no-audit --no-fund || { echo "Setup failed (npm install). No test was run, so this is neither Ship nor Hold." >&2; exit 4; }
+${PSRUN_NPX:-npx} playwright install chromium || { echo "Setup failed (Chromium install). No test was run, so this is neither Ship nor Hold." >&2; exit 4; }
+rm -f test-results/report.json
+OUT_DIR="$work/out" ${PSRUN_NPX:-npx} playwright test -c playwright.ai.config.js
 rc=$?
+if [ "$rc" -ne 0 ]; then
+  # Hold only if the report shows a test that ran and failed, with no run-level error (e.g. server did not start).
+  node -e "const r=require('./test-results/report.json');process.exit(r.stats.unexpected>0&&!(r.errors&&r.errors.length)?0:1)" 2>/dev/null     && rc=1 || { echo "Runner failed before a test could fail (browser, server or config). No verdict: neither Ship nor Hold." >&2; rc=5; }
+fi
 echo "app $rev exit $rc (evidence: $work/out)"
 exit $rc

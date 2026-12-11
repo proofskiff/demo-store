@@ -1,7 +1,7 @@
 # Bitbucket Pipelines example: run the AI-authored checkout spec against a pinned app revision, no Docker.
 # Schema-validated only; not yet run on Bitbucket's own runners. See AI-AUTHORED-SPEC.md.
 # Exit codes of run-ai-spec-local.sh: 0 = Ship evidence, 1 = Hold evidence,
-# 2 or 3 = setup stopped (bad revision / port 3000 busy): NO verdict, fix and rerun.
+# 2, 3, 4 or 5 = setup or runner stopped (bad revision, port 3000 busy, npm/Chromium install, runner failed before a test ran): NO verdict, fix and rerun.
 image: node:22
 
 definitions:
@@ -22,7 +22,7 @@ definitions:
             case "$rc" in
               0) echo "VERDICT: Ship evidence (exit 0)" ;;
               1) echo "VERDICT: Hold evidence (exit 1): the test failed on this revision" ;;
-              2|3) echo "NO VERDICT (exit $rc): setup stopped (bad revision or port 3000 busy). Fix and rerun." ;;
+              2|3|4|5) echo "NO VERDICT (exit $rc): setup or runner stopped before a test could fail. Fix and rerun." ;;
               *) echo "NO VERDICT (exit $rc): unexpected setup failure" ;;
             esac
             exit "$rc"

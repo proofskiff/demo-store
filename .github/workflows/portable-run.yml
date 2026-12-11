@@ -1,0 +1,52 @@
+name: portable-run
+
+# Manual only. Runs the Docker-free checkout script on GitHub-hosted macOS and Linux.
+on: workflow_dispatch
+
+jobs:
+  run:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    env:
+      BASELINE: 66b0fbd3d13bdbd8265cbe3a412b2424f2e0557b
+      SEEDED: b6cfd89b8eae0cc6845f2fe0b2ad94f2cb93d9a8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch the pinned revisions
+        shell: bash
+        run: git fetch -q origin "$BASELINE" "$SEEDED"
+      - name: Install Chromium system libraries
+        shell: bash
+        run: |
+          npm install --no-audit --no-fund
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            npx playwright install --with-deps chromium
+          else
+            npx playwright install --with-deps chromium || npx playwright install chromium
+          fi
+      - name: Baseline must exit 0, seeded must exit 1
+        shell: bash
+        run: |
+          start=$(date +%s); ./run-ai-spec-local.sh "$BASELINE"; b=$?; t1=$(( $(date +%s) - start ))
+          start=$(date +%s); ./run-ai-spec-local.sh "$SEEDED"; s=$?; t2=$(( $(date +%s) - start ))
+          echo "baseline exit=$b (${t1}s) expected 0"
+          echo "seeded exit=$s (${t2}s) expected 1"
+          echo "RESULT os=$RUNNER_OS baseline=$b baseline_s=$t1 seeded=$s seeded_s=$t2"
+          [ "$b" -eq 0 ] && [ "$s" -eq 1 ]
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-${{ matrix.os }}
+          path: .ai-run-*/out
+          include-hidden-files: true
+          if-no-files-found: warn

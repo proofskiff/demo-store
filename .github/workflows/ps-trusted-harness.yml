@@ -1,0 +1,117 @@
+name: ps-trusted-harness
+# ProofSkiff trusted harness (job 3541). Called by a fixture branch at a full commit SHA, so the product branch cannot edit it.
+# It runs its own T1/T2 assertions against the product checkout, seals the per-case results and uploads one artifact.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  seal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: postgres, POSTGRES_HOST_AUTH_METHOD: trust, POSTGRES_DB: medusa }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres@127.0.0.1:5432/medusa
+      CI: "true"
+    steps:
+      - name: Resolve the pinned harness commit from GitHub's record of this run
+        id: pin
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          sha=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID --jq '[.referenced_workflows[] | select(.path|test("ps-trusted-harness.yml$"))][0].sha')
+          echo "harness sha: $sha"
+          echo "$sha" | grep -Eq '^[0-9a-f]{40}$'
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Product checkout (system under test)
+        uses: actions/checkout@v4
+        with: { submodules: true, path: product }
+      - name: Harness checkout (pinned)
+        uses: actions/checkout@v4
+        with: { ref: "${{ steps.pin.outputs.sha }}", path: harness, submodules: false }
+      - name: Measure the product checkout
+        id: m
+        run: |
+          echo "sha=$(git -C product rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          test "$(git -C product rev-parse HEAD)" = "${{ github.sha }}" || echo "::notice::trigger SHA differs from checkout"
+          git -C product/store/upstream diff --quiet HEAD
+      - uses: pnpm/action-setup@v4
+        with: { version: 10.11.1 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Install
+        working-directory: product
+        run: |
+          (cd store/upstream && pnpm install --frozen-lockfile)
+          pnpm install --frozen-lockfile
+          npx playwright install --with-deps chromium
+      - name: Verify the frozen plan and write the run plan
+        run: python3 -I harness/ps-harness/plan.py harness/ps-harness/plan.json "$RUNNER_TEMP/ps-plan.json" "${{ steps.m.outputs.sha }}"
+      - name: Boot stack
+        working-directory: product
+        run: scripts/stack.sh up
+      - name: Start the product retry path
+        working-directory: product
+        run: |
+          test -f fixture/retry-dup-proxy.mjs
+          FAULT_PROXY_UPSTREAM=http://127.0.0.1:9000 PS_DUP_PORT=9200 PS_PUBLISHABLE_KEY=$(node -p "require('./.run/seed.json').publishableKey") nohup node fixture/retry-dup-proxy.mjs > .run/dup.log 2>&1 &
+          for i in $(seq 30); do curl -sf http://127.0.0.1:9200/__ps/log >/dev/null && break; sleep 1; done
+          curl -sf http://127.0.0.1:9200/__ps/log
+      - name: Run T1 and T2 (pinned assertions)
+        id: tests
+        working-directory: product
+        env:
+          PS_SEED_JSON: ${{ github.workspace }}/product/.run/seed.json
+          PS_EVIDENCE_DIR: ${{ github.workspace }}/ps-evidence
+          PW_JSON_OUT: ${{ github.workspace }}/ps-results/results.json
+        run: |
+          mkdir -p "$PS_EVIDENCE_DIR" ../ps-results
+          cp ../harness/ps-harness/{playwright.config.ts,t1-t2.spec.ts} .
+          mkdir -p ps-run && mv playwright.config.ts t1-t2.spec.ts ps-run/
+          npx playwright test -c ps-run/playwright.config.ts
+      - name: Identity record
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          def gh(p): return json.loads(subprocess.check_output(["gh", "api", p]))
+          repo, run, att = os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"]
+          jobs = gh(f"repos/{repo}/actions/runs/{run}/attempts/{att}/jobs")["jobs"]
+          mine = [j for j in jobs if j.get("runner_name") == os.environ["RUNNER_NAME"] and j["status"] == "in_progress"]
+          assert len(mine) == 1, [j["name"] for j in jobs]
+          r = gh(f"repos/{repo}")
+          rec = {"repository": repo, "repository_id": r["id"], "run_id": int(run), "run_attempt": int(att), "job_id": mine[0]["id"], "job_name": mine[0]["name"],
+                 "tested_sha": "${{ steps.m.outputs.sha }}", "trigger_sha": os.environ["GITHUB_SHA"], "harness_sha": "${{ steps.pin.outputs.sha }}",
+                 "workflow_ref": os.environ.get("GITHUB_WORKFLOW_REF"), "plan_digest": json.load(open(os.environ["RUNNER_TEMP"] + "/ps-plan.json"))["plan_digest"]}
+          os.makedirs("ps-evidence", exist_ok=True)
+          json.dump(rec, open("ps-evidence/identity.json", "w"), indent=2)
+          print(rec)
+          PY
+      - name: Seal the per-case outcomes
+        if: always()
+        env:
+          PS_PLAN_PATH: ${{ runner.temp }}/ps-plan.json
+          PS_EVIDENCE_DIR: ${{ github.workspace }}/ps-evidence
+          PS_RESULTS_PATH: ${{ github.workspace }}/ps-results/results.json
+          PS_SEALED_SRC: ${{ github.workspace }}/ps-handoff
+        run: |
+          cp ps-results/results.json ps-evidence/results.json
+          python3 -I harness/ps-harness/make_seal.py
+          ls -l ps-handoff
+      - name: Upload sealed evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ps-seal
+          path: ps-handoff/
+          retention-days: 30
+          if-no-files-found: error

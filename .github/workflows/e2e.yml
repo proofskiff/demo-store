@@ -3,9 +3,15 @@ name: e2e
 # Stands in for the client's CI. It was committed to main before the delivery PR, so the
 # PR does not change how it is judged. Written by ProofSkiff's builder agent and reviewed
 # by its lead agent (both AI); in a client sprint the client reviews and installs this file.
+run-name: e2e ${{ inputs.ps_dispatch_id || github.event.pull_request.title || github.ref_name }}
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      ps_dispatch_id:
+        description: ProofSkiff dispatch id
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -72,11 +78,36 @@ jobs:
           pnpm install --frozen-lockfile
           npx playwright install --with-deps chromium
 
+      - name: Test the PR head named by the ProofSkiff plan (buyer opt-in)
+        # ProofSkiff plans are for the PR head build. The merge commit was only needed for the gate above, and both parents are fetched.
+        if: steps.gate.outputs.run == 'true' && vars.PS_CI_URL != '' && github.event_name == 'pull_request'
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git checkout --detach "$PR_HEAD_SHA"
+          git submodule update --init --recursive
+
+      - name: Fetch the ProofSkiff plan and verify the checkout (buyer opt-in)
+        # Runs only when the repository sets the PS_CI_URL variable. PS_CI_TOKEN comes from the ticket page in /app/ (Owner or Admin).
+        # Vendor ci/buyer-exec-record/{ps_ci_client,verify_checkout,build_result}.py to .github/proofskiff/.
+        # A failure here fails the job (no green run that ProofSkiff never saw) and the reason is shown in the job summary.
+        id: ps_plan
+        if: steps.gate.outputs.run == 'true' && vars.PS_CI_URL != ''
+        env:
+          PS_CI_URL: ${{ vars.PS_CI_URL }}
+          PS_CI_TOKEN: ${{ secrets.PS_CI_TOKEN }}
+          PS_REPO_DIR: ${{ github.workspace }}
+          PS_PLAN_PATH: ${{ runner.temp }}/ps-plan.json
+        run: |
+          python3 -I .github/proofskiff/ps_ci_client.py plan
+          python3 -I .github/proofskiff/ps_ci_client.py verify
+
       - name: Boot stack
         if: steps.gate.outputs.run == 'true'
         run: scripts/stack.sh up
 
       - name: Suite + 10x screen + evidence
+        id: suite
         if: steps.gate.outputs.run == 'true'
         run: scripts/evidence.sh
 
@@ -98,6 +129,25 @@ jobs:
             echo "ProofSkiff-Declaration-End"
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Report the run to the ProofSkiff ticket (buyer opt-in)
+        # Only after the plan was fetched and the checkout verified. This step fails when ProofSkiff refuses the result
+        # (superseded plan, wrong checkout or cases) or cannot be reached, and says why in the job summary.
+        id: ps_report
+        if: always() && steps.gate.outputs.run == 'true' && vars.PS_CI_URL != '' && steps.ps_plan.outcome == 'success'
+        env:
+          PS_CI_URL: ${{ vars.PS_CI_URL }}
+          PS_CI_TOKEN: ${{ secrets.PS_CI_TOKEN }}
+          PS_PLAN_PATH: ${{ runner.temp }}/ps-plan.json
+          PS_RESULT_PATH: ${{ runner.temp }}/ps-result.json
+          SUITE_OUTCOME: ${{ steps.suite.outcome }}
+          CHECKOUT_SHA: ${{ github.event.pull_request.head.sha || steps.checkout.outputs.commit }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          export BUILT_SHA="$(git rev-parse HEAD)"
+          python3 -I .github/proofskiff/build_result.py
+          python3 -I .github/proofskiff/ps_ci_client.py result
+
       - name: Upstream still unmodified after the run
         if: always() && steps.gate.outputs.run == 'true'
         run: git -C store/upstream diff --quiet HEAD && git -C store/upstream status --porcelain --untracked-files=no
@@ -108,6 +158,37 @@ jobs:
         with:
           name: evidence
           path: evidence/
+          retention-days: 30
+
+      - name: Seal the evidence into the ProofSkiff handoff archive (buyer opt-in)
+        # Packs evidence/ into ps-handoff/<name>.tar.gz (deterministic; manifest names the plan's tested SHA, plan_digest, run id and attempt)
+        # and writes <name>.tar.gz.sha256. Vendor ci/buyer-exec-record/make_seal.py to .github/proofskiff/.
+        id: ps_make_seal
+        if: always() && steps.gate.outputs.run == 'true' && vars.PS_CI_URL != '' && steps.ps_plan.outcome == 'success'
+        env:
+          PS_PLAN_PATH: ${{ runner.temp }}/ps-plan.json
+          PS_EVIDENCE_DIR: ${{ github.workspace }}/evidence
+          PS_SEALED_SRC: ${{ github.workspace }}/ps-handoff
+        run: python3 -I .github/proofskiff/make_seal.py
+
+      - name: Stage the sealed ProofSkiff package with its sidecar (buyer opt-in)
+        # The sealed handoff archive (<name>.tar.gz) and its <name>.tar.gz.sha256 must upload together. A missing sidecar or a seal that does
+        # not match the archive fails this step; no archive at all only warns (a paid ProofSkiff check then ends No verdict, nothing charged).
+        # Vendor ci/buyer-exec-record/stage_sealed.py to .github/proofskiff/. Point PS_SEALED_SRC at the folder the sealing step writes to.
+        id: ps_seal
+        if: always() && steps.gate.outputs.run == 'true' && vars.PS_CI_URL != ''
+        env:
+          PS_SEALED_SRC: ${{ github.workspace }}/ps-handoff
+          PS_SEALED_OUT: ${{ runner.temp }}/ps-sealed-upload
+        run: python3 -I .github/proofskiff/stage_sealed.py
+
+      - name: Upload the sealed package and sidecar together (buyer opt-in)
+        if: always() && steps.ps_seal.outputs.staged == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: proofskiff-sealed
+          path: ${{ runner.temp }}/ps-sealed-upload/
+          if-no-files-found: error
           retention-days: 30
 
       - name: Stack logs on failure

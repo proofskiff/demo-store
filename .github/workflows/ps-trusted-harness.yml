@@ -3,6 +3,11 @@ name: ps-trusted-harness
 # It runs its own T1/T2 assertions against the product checkout, seals the per-case results and uploads one artifact.
 on:
   workflow_call:
+    inputs:
+      plan:
+        description: the app-exported, frozen proofskiff.ci-plan/1 JSON for the ticket
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -54,7 +59,11 @@ jobs:
           pnpm install --frozen-lockfile
           npx playwright install --with-deps chromium
       - name: Verify the frozen plan and write the run plan
-        run: python3 -I harness/ps-harness/plan.py harness/ps-harness/plan.json "$RUNNER_TEMP/ps-plan.json" "${{ steps.m.outputs.sha }}"
+        env:
+          PS_PLAN_JSON: ${{ inputs.plan }}
+        run: |
+          printf '%s' "$PS_PLAN_JSON" > "$RUNNER_TEMP/plan-in.json"
+          python3 -I harness/ps-harness/plan.py "$RUNNER_TEMP/plan-in.json" "$RUNNER_TEMP/ps-plan.json" "${{ steps.m.outputs.sha }}" "${{ steps.pin.outputs.sha }}"
       - name: Boot stack
         working-directory: product
         run: scripts/stack.sh up

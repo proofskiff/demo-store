@@ -1,0 +1,27 @@
+name: synthetic-hold-t1
+on:
+  push:
+    branches: [synthetic-hold-t1]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  seal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run synthetic cases T1 and T2 (T1 fails on purpose)
+        env:
+          HEAD_SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: node scripts/ps-synthetic-cases.js
+      - name: Upload seal manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ps-seal
+          path: evidence/ps-seal-manifest.json
+          if-no-files-found: error
+          retention-days: 14

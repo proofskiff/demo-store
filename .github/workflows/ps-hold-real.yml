@@ -1,18 +1,14 @@
 name: ps-hold-real
 # Synthetic Hold fixture (jobs 3541, 3577). The assertions run in the pinned harness commit below, not in this branch.
-# The plan is the ProofSkiff app's exported, frozen plan for the ticket, passed as the dispatch input.
+# The harness reads the ProofSkiff app's exported, frozen plan from plan.json on branch ps-plan-3577.
 on:
-  workflow_dispatch:
-    inputs:
-      plan:
-        description: the app-exported frozen plan JSON
-        required: true
-        type: string
+  push:
+    branches: ['ps-run-3577-*']
 permissions:
   contents: read
   actions: read
 jobs:
   hold:
-    uses: proofskiff/demo-store/.github/workflows/ps-trusted-harness.yml@7acf9f2e88e6f423a75de44a0b9f3e8cbef73b40
+    uses: proofskiff/demo-store/.github/workflows/ps-trusted-harness.yml@87003b7203898ce3723e9e03c083ff26dd8cdf0b
     with:
-      plan: ${{ inputs.plan }}
+      plan_ref: ps-plan-3577

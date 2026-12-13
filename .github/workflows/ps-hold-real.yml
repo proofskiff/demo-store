@@ -9,4 +9,4 @@ permissions:
   actions: read
 jobs:
   hold:
-    uses: proofskiff/demo-store/.github/workflows/ps-trusted-harness.yml@10bd676bfc8e06b10d98b921129a3649845d9c36
+    uses: proofskiff/demo-store/.github/workflows/ps-trusted-harness.yml@94e72246e6eeb7104b6c43ac53e5b9e9f670bd49

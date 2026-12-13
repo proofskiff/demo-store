@@ -160,6 +160,14 @@ jobs:
           path: evidence/
           retention-days: 30
 
+      - name: Slim the evidence for the sealed archive (buyer opt-in)
+        # evidence/ is 66 MB (Playwright traces and report zips); the reader limit is 20 MiB. Seal everything except *.zip (about 3 MB).
+        id: ps_slim
+        if: always() && steps.gate.outputs.run == 'true' && vars.PS_CI_URL != '' && steps.ps_plan.outcome == 'success'
+        run: |
+          mkdir -p "$RUNNER_TEMP/ps-evidence-slim"
+          rsync -a --exclude='*.zip' evidence/ "$RUNNER_TEMP/ps-evidence-slim/"
+
       - name: Seal the evidence into the ProofSkiff handoff archive (buyer opt-in)
         # Packs evidence/ into ps-handoff/<name>.tar.gz (deterministic; manifest names the plan's tested SHA, plan_digest, run id and attempt)
         # and writes <name>.tar.gz.sha256. Vendor ci/buyer-exec-record/make_seal.py to .github/proofskiff/.
@@ -167,7 +175,7 @@ jobs:
         if: always() && steps.gate.outputs.run == 'true' && vars.PS_CI_URL != '' && steps.ps_plan.outcome == 'success'
         env:
           PS_PLAN_PATH: ${{ runner.temp }}/ps-plan.json
-          PS_EVIDENCE_DIR: ${{ github.workspace }}/evidence
+          PS_EVIDENCE_DIR: ${{ runner.temp }}/ps-evidence-slim
           PS_SEALED_SRC: ${{ github.workspace }}/ps-handoff
         run: python3 -I .github/proofskiff/make_seal.py
 

@@ -60,3 +60,5 @@ A timeout, navigation error, missing element, unserved fault, or an assertion wi
 - The demo passwords and secrets in `scripts/` are throwaway values for a disposable localhost database. The evidence is scrubbed of cookies, tokens and passwords, and `scripts/evidence.sh` fails if any remain.
 
 See [STATUS.md](STATUS.md) for current state, measured numbers and open issues. Licence: MIT ([LICENSE](LICENSE)); upstream credit in [NOTICE](NOTICE).
+
+> QA PR harness note: this line is a small visible change used to exercise ProofSkiff PR import.

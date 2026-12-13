@@ -4,8 +4,8 @@ name: ps-trusted-harness
 on:
   workflow_call:
     inputs:
-      plan:
-        description: the app-exported, frozen proofskiff.ci-plan/1 JSON for the ticket
+      plan_ref:
+        description: branch holding plan.json, the app-exported frozen proofskiff.ci-plan/1 for the ticket
         type: string
         required: true
 
@@ -60,9 +60,10 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Verify the frozen plan and write the run plan
         env:
-          PS_PLAN_JSON: ${{ inputs.plan }}
+          GH_TOKEN: ${{ github.token }}
+          PS_PLAN_REF: ${{ inputs.plan_ref }}
         run: |
-          printf '%s' "$PS_PLAN_JSON" > "$RUNNER_TEMP/plan-in.json"
+          gh api -H "Accept: application/vnd.github.raw+json" "repos/$GITHUB_REPOSITORY/contents/plan.json?ref=$PS_PLAN_REF" > "$RUNNER_TEMP/plan-in.json"
           python3 -I harness/ps-harness/plan.py "$RUNNER_TEMP/plan-in.json" "$RUNNER_TEMP/ps-plan.json" "${{ steps.m.outputs.sha }}" "${{ steps.pin.outputs.sha }}"
       - name: Boot stack
         working-directory: product

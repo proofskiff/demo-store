@@ -4,7 +4,7 @@ The plan is the proofskiff.ci-plan/1 JSON the ProofSkiff app exported and froze 
 Refused unless the digest matches, checkout.sha is the measured product checkout, and a harness pin (if the plan has one) is the running harness."""
 import hashlib, json, sys
 def canon(v):
-    return json.dumps(v, sort_keys=True, separators=(",", ":"), ensure_ascii=True).replace("/", "\/")
+    return json.dumps(v, sort_keys=True, separators=(",", ":"), ensure_ascii=True).replace("/", "\\/")
 src, out, sha = sys.argv[1:4]
 harness = sys.argv[4] if len(sys.argv) > 4 else None
 p = json.load(open(src))

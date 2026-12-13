@@ -3,9 +3,15 @@ name: e2e
 # Stands in for the client's CI. It was committed to main before the delivery PR, so the
 # PR does not change how it is judged. Written by ProofSkiff's builder agent and reviewed
 # by its lead agent (both AI); in a client sprint the client reviews and installs this file.
+run-name: e2e ${{ inputs.ps_dispatch_id || github.event.pull_request.title || github.ref_name }}
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      ps_dispatch_id:
+        description: ProofSkiff dispatch id
+        required: false
+        default: ''
 
 permissions:
   contents: read

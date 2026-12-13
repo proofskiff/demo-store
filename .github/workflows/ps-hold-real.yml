@@ -1,0 +1,12 @@
+name: ps-hold-real
+# Synthetic Hold fixture (job 3541). The assertions run in the pinned harness commit below, not in this branch.
+on:
+  push:
+    branches: [synthetic-hold-t1-real]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  hold:
+    uses: proofskiff/demo-store/.github/workflows/ps-trusted-harness.yml@10bd676bfc8e06b10d98b921129a3649845d9c36

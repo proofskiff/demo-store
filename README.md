@@ -20,3 +20,5 @@ that adds five customer-journey tests, a twin test for each one, and evidence a
 reviewer can check without a call. Open the pull requests tab to see it.
 
 More about how ProofSkiff works: https://proofskiff.com
+
+Test fixture: PR import check.

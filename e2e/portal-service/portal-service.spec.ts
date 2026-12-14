@@ -22,9 +22,10 @@ const HANDLE = "proofskiff-field-notebook";
 const SKU = "PS-NOTEBOOK-STD";
 const PRICE = 100; // USD, as seeded
 
+// The env var may name several approved cases (comma-separated): a ticket's own case and a regression case with the same check.
 function caseId(name: string) {
-  const id = process.env[name];
-  if (id) test.info().annotations.push({ type: "ps-case", description: id });
+  for (const id of (process.env[name] || "").split(",").map((x) => x.trim()).filter(Boolean))
+    test.info().annotations.push({ type: "ps-case", description: id });
 }
 fs.mkdirSync(OUT, { recursive: true });
 

@@ -1,9 +1,10 @@
 name: e2e
 # Portal + service QA for a ProofSkiff ticket (synthetic data only). Started by hand with the plan the ticket exported
 # (GET /wp-json/proofskiff/v1/ci/ticket/{id}/plan, base64 in the ps_plan_b64 input). The run tests the commit the plan names:
-# a signed-in admin portal session and the Admin/Store APIs of the same store. Each test carries its approved case ID, and the
+# a signed-in admin portal session, the Admin/Store APIs of the same store and, for an opted-in regression set, the
+# discounted checkout total before Place order. Each test carries its approved case ID, and the
 # sealed archive's manifest records one outcome per case for ProofSkiff to read. No model is called anywhere in this run.
-run-name: e2e portal+service ${{ github.ref_name }}
+run-name: e2e portal+service+regression ${{ github.ref_name }}
 on:
   workflow_dispatch:
     inputs:
@@ -48,12 +49,28 @@ jobs:
           assert plan.get("schema") == "proofskiff.ci-plan/1", "not a ProofSkiff plan"
           sha = plan["checkout"]["sha"].lower()
           assert sha == os.environ["GITHUB_SHA"].lower(), f"plan names {sha}, this run is {os.environ['GITHUB_SHA']}"
-          portal = [c["id"] for c in plan["cases"] if "portal" in c["expected"].lower()]
-          service = [c["id"] for c in plan["cases"] if "api" in c["expected"].lower() and "portal" not in c["expected"].lower()]
-          assert len(portal) == 1 and len(service) == 1, "plan needs exactly one portal case and one API case"
+          # Each approved case (the ticket's own and its opted-in regression set) goes to the check that proves it, by its wording.
+          # A case no check here proves is left out and seals as "unverified": a coverage gap, never a pass.
+          rules = [
+              ("PS_CASE_PORTAL", lambda t: "admin portal" in t),
+              ("PS_CASE_SERVICE", lambda t: "admin api" in t and "store api" in t),
+              ("PS_CASES_CHECKOUT_DISCOUNT", lambda t: ("discount" in t and "total" in t and ("checkout" in t))
+                                                       or "order total is shown before payment" in t),
+          ]
+          picked = {k: [] for k, _ in rules}
+          for c in plan["cases"]:
+              t = c["expected"].lower()
+              for k, ok in rules:
+                  if ok(t):
+                      picked[k].append(c["id"])
+                      break
+          assert picked["PS_CASE_PORTAL"] and picked["PS_CASE_SERVICE"], "plan needs a portal case and an API case"
           with open(os.environ["GITHUB_ENV"], "a") as f:
-              f.write(f"PS_CASE_PORTAL={portal[0]}\nPS_CASE_SERVICE={service[0]}\n")
-          print("plan", plan["plan_digest"][:16], "ticket", plan["ticket_id"], "cases", plan["case_ids"], "portal", portal[0], "service", service[0])
+              for k, ids in picked.items():
+                  f.write(f"{k}={','.join(ids)}\n")
+          gaps = [c["id"] for c in plan["cases"] if not any(c["id"] in v for v in picked.values())]
+          print("plan", plan["plan_digest"][:16], "ticket", plan["ticket_id"], "cases", plan["case_ids"])
+          print("regression set", plan.get("regression_set") or "none", "| mapped", picked, "| no check here (seal unverified):", gaps)
           PY
 
       - name: Verify upstream pin and that it is unmodified
@@ -77,13 +94,13 @@ jobs:
       - name: Boot stack (backend serves the admin portal)
         run: BACKEND_NODE_ENV=development scripts/stack.sh up
 
-      - name: Portal + service cases
+      - name: Portal + service + regression cases
         id: suite
         continue-on-error: true
         env:
           PS_OUT: evidence-ps/portal-service
           PW_JSON_OUT: evidence-ps/portal-service/results.json
-        run: npx playwright test -c playwright.portal-service.config.ts
+        run: npx playwright test -c playwright.regression.config.ts
 
       - name: Seal the evidence with per-case results
         env:

@@ -5,6 +5,7 @@ stage_sealed.py and ProofSkiff's ps_ev_zip_sealed / ps_ev_seal_check read). Inpu
   PS_PLAN_PATH       the exported plan (proofskiff.ci-plan/1); its plan_digest and checkout.sha (the PR head the plan names) go in the manifest
   PS_EVIDENCE_DIR    evidence directory to pack (default: evidence)
   PS_SEALED_SRC      output directory (default: ps-handoff)
+  PS_RESULTS_PATH    optional Playwright JSON; tests tagged with ps-case annotations add case_results to the manifest (job 2685)
   GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT   integers
 Deterministic: entries sorted, mtime 0, uid/gid 0, empty names, mode 0644/0755 fixed, gzip header mtime 0. Same inputs -> same bytes.
 Regular files only; symlinks and anything resolving outside the evidence directory fail. Run with: python3 -I make_seal.py
@@ -18,6 +19,9 @@ import re
 import sys
 import tarfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I drops the script directory from sys.path
+import case_results as cr
 
 MAX_BYTES = 20 * 1024 * 1024  # PS_EVIDENCE_MAX_BYTES in the reader
 MANIFEST = "ps-seal-manifest.json"
@@ -38,7 +42,7 @@ def load_plan(path):
     digest = plan.get("plan_digest") if isinstance(plan, dict) else None
     if plan.get("schema") != "proofskiff.ci-plan/1" or not isinstance(sha, str) or not SHA.match(sha.lower()) or not isinstance(digest, str) or not digest:
         raise SealError("plan needs schema proofskiff.ci-plan/1, a 40-hex checkout.sha and a plan_digest")
-    return sha.lower(), digest
+    return sha.lower(), digest, plan.get("case_ids")
 
 
 def collect(evdir):
@@ -56,7 +60,7 @@ def collect(evdir):
     return files
 
 
-def build(evdir, sha, digest, run, attempt):
+def build(evdir, sha, digest, run, attempt, cases=None):
     files = collect(evdir)
     entries = [(n, p.read_bytes()) for n, p in files]
     manifest = {
@@ -67,6 +71,8 @@ def build(evdir, sha, digest, run, attempt):
         "run_id": run,
         "tested_sha": sha,
     }
+    if cases is not None:  # absent for legacy/aggregate-only seals, so their bytes are unchanged
+        manifest["case_results"] = cases
     mbytes = (json.dumps(manifest, sort_keys=True, indent=2) + "\n").encode()
     raw = io.BytesIO()
     with tarfile.open(fileobj=raw, mode="w", format=tarfile.PAX_FORMAT) as tar:
@@ -82,12 +88,18 @@ def build(evdir, sha, digest, run, attempt):
 
 def main(env=os.environ):
     try:
-        sha, digest = load_plan(env.get("PS_PLAN_PATH", ""))
+        sha, digest, plan_cases = load_plan(env.get("PS_PLAN_PATH", ""))
         try:
             run, attempt = int(env["GITHUB_RUN_ID"]), int(env["GITHUB_RUN_ATTEMPT"])
         except (KeyError, ValueError) as exc:
             raise SealError("GITHUB_RUN_ID and GITHUB_RUN_ATTEMPT must be integers") from exc
-        data = build(env.get("PS_EVIDENCE_DIR", "evidence"), sha, digest, run, attempt)
+        cases = None
+        if env.get("PS_RESULTS_PATH"):
+            try:
+                cases = cr.case_results(cr.load(env["PS_RESULTS_PATH"]), plan_cases)
+            except cr.CaseError as exc:
+                raise SealError(str(exc)) from exc
+        data = build(env.get("PS_EVIDENCE_DIR", "evidence"), sha, digest, run, attempt, cases)
         if len(data) > MAX_BYTES:
             raise SealError("sealed archive exceeds the 20 MiB reader limit")
     except SealError as exc:

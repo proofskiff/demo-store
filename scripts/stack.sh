@@ -120,7 +120,7 @@ cmd_up() {
 
   local tb; tb=$(date +%s.%N)
   if ! running backend; then
-    NODE_ENV=production start_bg backend "$BACKEND_DIR/.medusa/server" \
+    NODE_ENV="${BACKEND_NODE_ENV:-production}" start_bg backend "$BACKEND_DIR/.medusa/server" \
       "$medusa" start --host $HOST --port "$BACKEND_PORT"
   fi
   wait_for backend "http://$HOST:$BACKEND_PORT/health" 180
